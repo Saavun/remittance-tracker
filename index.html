@@ -34,7 +34,7 @@ nav{display:flex;gap:28px;font-size:14px;font-weight:500}
 nav a{color:var(--muted);text-decoration:none;transition:color .2s}nav a:hover{color:var(--ink)}
 .label{font:500 11.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
 .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;padding-top:36px;padding-bottom:36px}
-h1{font-size:clamp(40px,5.6vw,72px);font-weight:800;line-height:1.02;letter-spacing:-.045em;margin:18px 0 22px}
+h1{font-size:clamp(40px,4.7vw,62px);font-weight:800;line-height:1.02;letter-spacing:-.045em;margin:18px 0 22px}
 h1 em{font-family:var(--serif);font-weight:400;color:var(--green);letter-spacing:-.01em}
 .lede{color:var(--muted);max-width:48ch;font-size:18px}
 .facts{display:flex;gap:36px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line);list-style:none}
@@ -115,7 +115,7 @@ footer strong{display:block;color:#fff;font-size:16px;margin-bottom:8px}
 @media(max-width:940px){.hero{grid-template-columns:1fr;gap:28px;padding-top:28px}.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){
 .wrap{padding:0 18px}nav{display:none}
-.cards,.explain,footer .wrap{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:18px}.stat:first-child{grid-column:1/-1}
+.cards,.explain,footer .wrap{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:16px}.stat:first-child{grid-column:1/-1}.stat b{font-size:23px}
 .route{grid-template-columns:1fr 42px}.route label:first-child{grid-area:1/1}.route label:last-child{grid-area:2/1}#swap{grid-area:1/2/3/3;height:100%;margin-top:0}
 .amounts{gap:6px}.amounts button{padding:6px 10px;font-size:12px}
 .calc{padding:18px;border-radius:20px}
@@ -139,7 +139,7 @@ table{font-size:12.5px}th,td{padding:12px 4px}th{font-size:9.5px;letter-spacing:
 <div class="hero">
 <header>
   <div class="label" id="routelabel">Remittance tracker</div>
-  <h1>What your family <em>really</em> gets.</h1>
+  <h1>What your family<br><em>really</em> gets.</h1>
   <p class="lede">A "$0 fee" transfer can still cost money. This compares what each provider delivers with the real exchange rate, so the whole cost shows up.</p>
   <ul class="facts">
     <li><b>15</b><span>currencies</span></li>
