@@ -8,6 +8,10 @@ What a family really loses on a money transfer: the fee you can see, plus the co
 
 ![Cost over time](charts/cost_over_time.png)
 
+![Fee and margin over time](charts/fee_and_margin.png)
+
+The page takes any amount and asks for live quotes. If that fails it shows an estimate from the last saved day. `?amount=250` in the address opens with that amount.
+
 ## How the cost is worked out
 
 `total cost = fee + (amount - fee) x (1 - provider rate / mid-market rate)`
@@ -29,7 +33,7 @@ python -m http.server
 
 ## Limits
 
-- Quotes come from Wise's public comparison endpoint. Wise is also one of the providers compared. The data was not checked against every provider's own checkout.
+- Quotes come from Wise's public comparison endpoint. Wise is also one of the providers compared. A one-time spot check against some providers' public pages is on the live page; nothing was checked at checkout.
 - Wise marks this version of the endpoint as deprecated, so it may need updating.
 - Payment method, delivery speed and first-transfer offers can change the price.
 - Quotes more than 36 hours old at collection time are labelled and left out of the rankings and trend lines.

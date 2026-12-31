@@ -84,9 +84,36 @@ def cost_over_time(rows):
     plt.close(fig)
 
 
+def fee_and_margin(rows):
+    fig, axes = plt.subplots(2, 1, figsize=(10, 7.5), sharex=True)
+    days = sorted({r["date"] for r in rows})
+    for key, color in COLORS.items():
+        pts = [r for r in rows if r["provider"] == key and int(r["amount_usd"]) == AMOUNT and fresh(r)]
+        if not pts:
+            continue
+        x = [date.fromisoformat(r["date"]) for r in pts]
+        axes[0].plot(x, [float(r["fee_usd"]) for r in pts], color=color, marker="o", markersize=4, label=pts[0]["provider_name"])
+        axes[1].plot(x, [(1 - float(r["rate"]) / float(r["mid_rate"])) * 100 for r in pts], color=color, marker="o", markersize=4)
+    for ax, name in zip(axes, ["Fee (US dollars)", "Hidden margin (%)"]):
+        ax.set_title(name, loc="left", fontweight="bold")
+        ax.set_ylim(bottom=-0.2)
+        ax.grid(axis="y", color=GRID)
+        ax.tick_params(length=0)
+    if len(days) < 8:
+        first = date.fromisoformat(days[0])
+        axes[1].set_xlim(first - timedelta(days=1), first + timedelta(days=7))
+    axes[1].xaxis.set_major_locator(mdates.AutoDateLocator(minticks=4, maxticks=8))
+    axes[1].xaxis.set_major_formatter(mdates.DateFormatter("%b %-d"))
+    axes[0].legend(frameon=False, loc="center left", bbox_to_anchor=(1, 0))
+    fig.tight_layout()
+    fig.savefig(ROOT / "charts" / "fee_and_margin.png", dpi=160)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     data = load()
     (ROOT / "charts").mkdir(exist_ok=True)
     cost_today(data)
     cost_over_time(data)
+    fee_and_margin(data)
     print("charts updated")
