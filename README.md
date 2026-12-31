@@ -10,7 +10,7 @@ What a family really loses on a money transfer: the fee you can see, plus the co
 
 ![Fee and margin over time](charts/fee_and_margin.png)
 
-The page takes any amount and asks for live quotes. If that fails it shows an estimate from the last saved day. `?amount=250` in the address opens with that amount.
+The page takes any amount and asks for live quotes. If that fails it shows an estimate from the last saved day. `?amount=250` in the address opens with that amount, and `?need=50000` opens the reverse view: what each company charges to deliver that many rupees. A table also shows what a monthly transfer costs over a year at today's prices.
 
 ## How the cost is worked out
 

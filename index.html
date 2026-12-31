@@ -27,6 +27,8 @@ header p{color:var(--muted);max-width:56ch;font-size:18px}
 .card p{font-size:13px;color:var(--muted)}.card p b{color:var(--ink)}
 .card svg{width:100%;height:44px;display:block;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 6px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 th{font:11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 button{font:14px var(--mono);background:transparent;border:1px solid var(--line);border-radius:99px;padding:9px 17px;cursor:pointer;color:var(--ink)}
 button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -64,17 +66,27 @@ a{color:var(--green)}
   <p>A "$0 fee" transfer can still cost money. This compares each provider's rupees with the real exchange rate, so the whole cost shows up.</p>
 </header>
 
-<label class="label" for="amt">You send (type any amount)</label>
-<div class="box"><span>$</span><input id="amt" inputmode="decimal" autocomplete="off" value="500"><em>USD</em></div>
+<div class="modes" role="group" aria-label="Calculator mode">
+  <button id="m-send" aria-pressed="true">I want to send dollars</button>
+  <button id="m-need" aria-pressed="false">My family needs rupees</button>
+</div>
+<label class="label" for="amt" id="amtlabel">You send (type any amount)</label>
+<div class="box"><span id="sym">$</span><input id="amt" inputmode="decimal" autocomplete="off" value="500"><em id="cur">USD</em></div>
 <div class="amounts" id="amounts" role="group" aria-label="Quick amounts"></div>
 <p id="status" aria-live="polite"></p>
 <div class="stats" id="stats"><div class="stat">Loading quotes...</div></div>
 
 <section>
-  <h2>Who takes what</h2>
+  <h2 id="who">Who takes what</h2>
   <p class="sub" id="asof"></p>
   <div class="panel" id="rows"></div>
   <div class="key"><span><i class="fee"></i>Fee you can see</span><span><i class="fx"></i>Cost hidden in the exchange rate</span></div>
+</section>
+
+<section>
+  <h2>If you do this every month</h2>
+  <p class="sub" id="yearsub"></p>
+  <div class="panel"><table id="year"></table></div>
 </section>
 
 <section>
@@ -113,7 +125,7 @@ a{color:var(--green)}
 
 <footer>
   Quotes come from <a href="https://api.wise.com/v3/comparisons/?sourceCurrency=USD&targetCurrency=INR&sendAmount=500">Wise's public comparison data</a>. Wise is also one of the providers shown, so keep that in mind.
-  The amount you type includes the fee. Companies may have minimum or maximum amounts. Prices can differ with payment method, delivery speed and first-transfer offers. Check the provider's own page before you send. Not financial advice.
+  Dollar amounts include the fee. Companies may have minimum or maximum amounts. Prices can differ with payment method, delivery speed and first-transfer offers. Check the provider's own page before you send. Not financial advice.
   <br><a href="data/quotes.csv">Download the data (CSV)</a>
 </footer>
 </main>
@@ -125,7 +137,7 @@ const usd=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFracti
 const money=a=>"$"+a.toLocaleString("en-US",{maximumFractionDigits:2});
 const day=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
 const fresh=r=>new Date(r.collected_at)-new Date(r.quoted_at)<=36*3600e3;
-let data=[], amounts=[], seq=0, timer, shownBasis;
+let mode="send", data=[], amounts=[], seq=0, timer, shownBasis;
 
 function parse(text){
   const [head,...lines]=text.trim().split(/\r?\n/).map(l=>l.split(","));
@@ -133,7 +145,7 @@ function parse(text){
 }
 function row(amount,base,fee,rate,mid,received){
   const fx=(amount-fee)*(1-rate/mid);
-  return {...base,fee_cost_usd:fee,fx_cost_usd:fx,total_cost_usd:fee+fx,received_inr:received};
+  return {...base,pay:amount,fee_usd:fee,rate,mid_rate:mid,fee_cost_usd:fee,fx_cost_usd:fx,total_cost_usd:fee+fx,received_inr:received};
 }
 /* instant estimate from the last saved quotes, shown until the live ones arrive */
 function estimate(amount){
@@ -155,19 +167,56 @@ async function live(amount){
   }
   return out;
 }
-function show(quotes,amount){
-  const today=[...quotes].sort((a,b)=>fresh(b)-fresh(a)||b.received_inr-a.received_inr);
+/* need mode: find the smallest payment that delivers the target rupees with each company.
+   Fees change with size, so each answer is checked against a quote for that exact payment. */
+const up=x=>Math.ceil(x*100-1e-7)/100;
+async function solve(target,quotesFor){
+  const cache=new Map(), get=a=>{if(!cache.has(a))cache.set(a,Promise.resolve(quotesFor(a)));return cache.get(a)};
+  const guess=up(target/midNow()), first=await get(guess);
+  const out=await Promise.all(first.map(async start=>{
+    const at=async a=>(await get(a)).find(r=>r.provider===start.provider);
+    const tried=[]; let a=up(target/start.rate+start.fee_usd);
+    for(let i=0;i<4;i++){
+      const q=await at(a); if(!q)break; tried.push(q);
+      let next=up(target/q.rate+q.fee_usd);
+      if(q.received_inr>=target-1&&Math.abs(next-a)<0.02)break;
+      if(next===a)next=up(a+0.01);
+      a=next;
+    }
+    if(Math.abs(a-1000)<20){const q=await at(1000); if(q)tried.push(q)} /* some fees drop at $1,000 */
+    const ok=tried.filter(r=>r.received_inr>=target-1).sort((x,y)=>x.pay-y.pay)[0];
+    if(!ok)return null;
+    return {...ok,total_cost_usd:ok.pay-target/ok.mid_rate};
+  }));
+  return out.filter(Boolean);
+}
+const midNow=()=>{const last=data.map(r=>r.date).sort().pop();return +data.find(r=>r.date===last&&r.provider!=="wise").mid_rate};
+function show(quotes,value){
+  const need=mode==="need";
+  const today=[...quotes].sort((a,b)=>fresh(b)-fresh(a)||(need?a.pay-b.pay:b.received_inr-a.received_inr));
   const ranked=today.filter(fresh), best=ranked[0], worst=ranked[ranked.length-1];
-  $("stats").innerHTML=best?`
-    <div class="stat"><span class="label">Family gets the most</span><b>${best.provider_name}</b><span>${inr(best.received_inr)} arrives, ${usd(best.total_cost_usd)} real cost</span></div>
-    <div class="stat"><span class="label">Family gets the least</span><b>${worst.provider_name}</b><span>${inr(worst.received_inr)} arrives, ${usd(worst.total_cost_usd)} real cost</span></div>
-    <div class="stat"><span class="label">The difference</span><b>${inr(best.received_inr-worst.received_inr)}</b><span>on this one transfer</span></div>`:'<div class="stat">No quotes for this amount.</div>';
+  const card=(label,big,small)=>`<div class="stat"><span class="label">${label}</span><b>${big}</b><span>${small}</span></div>`;
+  $("stats").innerHTML=!best?'<div class="stat">No quotes for this amount.</div>':need?
+    card("Cheapest for you",best.provider_name,`You pay ${usd(best.pay)} in total`)+
+    card("Most expensive",worst.provider_name,`You pay ${usd(worst.pay)} in total`)+
+    card("The difference",usd(worst.pay-best.pay),`for the same ${inr(value)}`):
+    card("Family gets the most",best.provider_name,`${inr(best.received_inr)} arrives, ${usd(best.total_cost_usd)} real cost`)+
+    card("Family gets the least",worst.provider_name,`${inr(worst.received_inr)} arrives, ${usd(worst.total_cost_usd)} real cost`)+
+    card("The difference",inr(best.received_inr-worst.received_inr),"on this one transfer");
   const max=Math.max(...today.map(r=>r.total_cost_usd),0.01);
   $("rows").innerHTML=today.map(r=>`
     <div class="row"><div class="name">${r.provider_name}<small>${r.type}${fresh(r)?"":", old quote from "+day(r.quoted_at.slice(0,10))}</small></div>
     <div class="bar"><i class="fee" style="width:${r.fee_cost_usd/max*100}%"></i><i class="fx" style="width:${Math.max(0,r.fx_cost_usd)/max*100}%"></i></div>
-    <div class="val"><b>${inr(r.received_inr)}</b><small>fee ${usd(r.fee_cost_usd)} + hidden ${usd(Math.max(0,r.fx_cost_usd))}</small></div></div>`).join("");
-  $("asof").textContent=`Sending ${money(amount)}. Most rupees first, older quotes last.`;
+    <div class="val"><b>${need?usd(r.pay):inr(r.received_inr)}</b><small>${need?"you pay, ":""}fee ${usd(r.fee_cost_usd)} + hidden ${usd(Math.max(0,r.fx_cost_usd))}</small></div></div>`).join("");
+  $("who").textContent=need?"What each company charges you":"Who takes what";
+  $("asof").textContent=need?`To deliver ${inr(value)}. Lowest total first, older quotes last.`:`Sending ${money(value)}. Most rupees first, older quotes last.`;
+  $("yearsub").textContent=(need?`Your family gets ${inr(value)} a month.`:`You send ${money(value)} a month.`)+" Twelve transfers, assuming today's prices stay the same all year (they will move).";
+  $("year").innerHTML=!best?"":`<tr><th>Company</th>${need?'<th class="num">You pay a year</th>':'<th class="num">Family gets a year</th>'}<th class="num">Lost to costs a year</th><th class="num">Worse than the best</th></tr>`+
+    today.map(r=>{
+      const extra=need?(r.pay-best.pay)*12:(best.received_inr-r.received_inr)*12;
+      const shown=extra<=0.005?(r===best?"Best":"Not ranked"):need?usd(extra):inr(extra);
+      return `<tr><td>${r.provider_name}${fresh(r)?"":" (old quote)"}</td><td class="num">${need?usd(r.pay*12):inr(r.received_inr*12)}</td><td class="num">${usd(Math.max(0,r.total_cost_usd)*12)}</td><td class="num">${shown}</td></tr>`;
+    }).join("");
 }
 function history(amount){
   const basis=amounts.reduce((a,b)=>Math.abs(Math.log(b/amount))<Math.abs(Math.log(a/amount))?b:a);
@@ -213,33 +262,49 @@ function trend(rows,basis){
   $("legend").innerHTML=keys.map(k=>`<span><i style="background:${COLORS[k]||"#555"}"></i>${rows.find(r=>r.provider===k).provider_name}</span>`).join("");
 }
 function update(){
-  const amount=Math.round(parseFloat($("amt").value.replace(/[$,\s]/g,""))*100)/100, id=++seq;
+  const value=Math.round(parseFloat($("amt").value.replace(/[$\u20B9,\s]/g,""))*100)/100, id=++seq, need=mode==="need";
   clearTimeout(timer);
-  document.querySelectorAll("#amounts button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===amount));
-  if(!(amount>=1&&amount<=1000000)){
-    $("status").textContent="Type an amount from $1 to $1,000,000.";
-    $("stats").innerHTML=$("rows").innerHTML=$("asof").textContent="";return;
+  document.querySelectorAll("#amounts button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===value));
+  const dollars=need?value/midNow():value;
+  if(!(dollars>=1&&dollars<=1000000)){
+    $("status").textContent=need?"Type the rupees your family needs, for example 50,000.":"Type an amount from $1 to $1,000,000.";
+    $("stats").innerHTML=$("rows").innerHTML=$("year").innerHTML=$("asof").textContent=$("yearsub").textContent="";return;
   }
-  show(estimate(amount),amount); history(amount);
+  history(dollars);
+  const run=source=>need?solve(value,source):Promise.resolve(source(value));
+  run(estimate).then(q=>{if(id===seq&&!done)show(q,value)});
+  let done=false;
   $("status").textContent="Estimate from saved quotes. Getting live quotes...";
   timer=setTimeout(async()=>{
     try{
-      const q=await live(amount); if(id!==seq)return;
-      show(q,amount); $("status").textContent="Live quotes, fetched just now.";
+      const q=await run(live); if(id!==seq)return;
+      if(!q.length)throw new Error("none");
+      done=true; show(q,value); $("status").textContent="Live quotes, fetched just now.";
     }catch(e){
       if(id!==seq)return;
       $("status").textContent="Live quotes are unavailable, so this is an estimate from "+day(data.map(r=>r.date).sort().pop())+".";
     }
-  },400);
+  },need?700:400);
+}
+const PRESETS={send:[10,100,500,1000,5000],need:[5000,25000,50000,100000]};
+function setMode(m,value){
+  mode=m; const need=m==="need";
+  $("m-send").setAttribute("aria-pressed",!need); $("m-need").setAttribute("aria-pressed",need);
+  $("amtlabel").textContent=need?"Your family needs (type any amount)":"You send (type any amount)";
+  $("sym").textContent=need?"\u20B9":"$"; $("cur").textContent=need?"INR":"USD";
+  $("amt").value=value||(need?50000:500);
+  $("amounts").innerHTML=PRESETS[m].map(a=>`<button data-v="${a}">${need?inr(a):"$"+a.toLocaleString()}</button>`).join("");
+  update();
 }
 fetch("data/quotes.csv",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(text=>{
   data=parse(text);
   amounts=[...new Set(data.map(r=>+r.amount_usd))].sort((a,b)=>a-b);
-  $("amounts").innerHTML=[10,100,500,1000,5000].map(a=>`<button data-v="${a}">$${a.toLocaleString()}</button>`).join("");
   $("amounts").onclick=e=>{if(e.target.dataset.v){$("amt").value=e.target.dataset.v;update()}};
   $("amt").oninput=update;
-  const q=parseFloat(new URLSearchParams(location.search).get("amount")); if(q)$("amt").value=q;
-  update();
+  $("m-send").onclick=()=>mode!=="send"&&setMode("send");
+  $("m-need").onclick=()=>mode!=="need"&&setMode("need");
+  const p=new URLSearchParams(location.search), need=parseFloat(p.get("need"));
+  if(need)setMode("need",need); else setMode("send",parseFloat(p.get("amount")));
 }).catch(()=>{$("stats").innerHTML='<div class="stat">Could not load the quote data.</div>'});
 </script>
 </body>
