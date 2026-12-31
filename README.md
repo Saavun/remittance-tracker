@@ -18,6 +18,10 @@ The charts below are US to India.
 
 The page takes any amount and asks for live quotes. If that fails it shows an estimate from the last saved day. `?amount=250` in the address opens with that amount, and `?need=50000` opens the reverse view: what each company charges to deliver that many rupees. A table also shows what a monthly transfer costs over a year at today's prices.
 
+## Alerts
+
+After each daily collection, `alerts.py` checks every saved route. A route is cheap when its lowest total cost is at least 10% under the median of the past 30 days. It needs 7 earlier days of prices and posts at most once a week. Each route has an Atom feed in `feeds/`, for example [`feeds/USD-INR.xml`](https://saavun.github.io/remittance-tracker/feeds/USD-INR.xml). The page links it to [Blogtrottr](https://blogtrottr.com/), a free third-party feed-to-email service (ad supported), so this project stores no email addresses. There are no WhatsApp alerts.
+
 ## How the cost is worked out
 
 `total cost = fee + (amount - fee) x (1 - provider rate / mid-market rate)`
@@ -26,7 +30,7 @@ The mid-market rate is the one implied by each quote's published markup at the t
 
 ## Data
 
-`collect.py` runs once a day through GitHub Actions. US to India is saved at $200, $500, $1,000, $2,000 and $5,000 into [`data/quotes.csv`](data/quotes.csv). Other directions are saved at about US$500 into `data/corridors/`. `charts.py` redraws the charts.
+`collect.py` runs once a day through GitHub Actions. US to India is saved at $200, $500, $1,000, $2,000 and $5,000 into [`data/quotes.csv`](data/quotes.csv). Other directions are saved at about US$500 into `data/corridors/`. `charts.py` redraws the charts and `alerts.py` updates the alert feeds.
 
 Run it yourself:
 
@@ -34,6 +38,7 @@ Run it yourself:
 pip install -r requirements.txt
 python collect.py
 python charts.py
+python alerts.py
 python -m http.server
 ```
 
