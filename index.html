@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What your family really gets: US to India transfer tracker</title>
-<meta name="description" content="Daily US to India remittance quotes, showing the fee and the hidden exchange-rate cost.">
+<title>What your family really gets: money transfer tracker</title>
+<meta name="description" content="Money transfer quotes across 15 currencies, showing the fee and the hidden exchange-rate cost.">
 <style>
 :root{--bg:#f7f5ef;--card:#fffdf8;--ink:#161a17;--muted:#6d726c;--line:#e3e0d6;--green:#1f6f54;--sand:#d9a35b;
 --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
@@ -27,6 +27,10 @@ header p{color:var(--muted);max-width:56ch;font-size:18px}
 .card p{font-size:13px;color:var(--muted)}.card p b{color:var(--ink)}
 .card svg{width:100%;height:44px;display:block;margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 6px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+.route{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.route label{display:grid;gap:5px}
+select{font:15px system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);max-width:260px}
+.empty section,.empty .key{display:none}.stats .wide{grid-column:1/-1}
 .modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 th{font:11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -61,14 +65,19 @@ a{color:var(--green)}
 <body>
 <main>
 <header>
-  <div class="label">US &rarr; India remittance tracker</div>
+  <div class="label" id="routelabel">Remittance tracker</div>
   <h1>What your family really gets.</h1>
-  <p>A "$0 fee" transfer can still cost money. This compares each provider's rupees with the real exchange rate, so the whole cost shows up.</p>
+  <p>A "$0 fee" transfer can still cost money. This compares what each provider delivers with the real exchange rate, so the whole cost shows up.</p>
 </header>
 
+<div class="route">
+  <label><span class="label">Send from</span><select id="from"></select></label>
+  <button id="swap" aria-label="Swap direction">&#8646;</button>
+  <label><span class="label">To</span><select id="to"></select></label>
+</div>
 <div class="modes" role="group" aria-label="Calculator mode">
-  <button id="m-send" aria-pressed="true">I want to send dollars</button>
-  <button id="m-need" aria-pressed="false">My family needs rupees</button>
+  <button id="m-send" aria-pressed="true">I want to send</button>
+  <button id="m-need" aria-pressed="false">They need to receive</button>
 </div>
 <label class="label" for="amt" id="amtlabel">You send (type any amount)</label>
 <div class="box"><span id="sym">$</span><input id="amt" inputmode="decimal" autocomplete="off" value="500"><em id="cur">USD</em></div>
@@ -101,7 +110,7 @@ a{color:var(--green)}
   <div class="cards" id="cards"></div>
 </section>
 
-<section>
+<section id="checked">
   <h2>Checked against the companies' own sites</h2>
   <p class="sub">A one-time spot check on Dec 31, 2026. It does not refresh with the box above.</p>
   <div class="panel"><table>
@@ -124,31 +133,40 @@ a{color:var(--green)}
 </section>
 
 <footer>
-  Quotes come from <a href="https://api.wise.com/v3/comparisons/?sourceCurrency=USD&targetCurrency=INR&sendAmount=500">Wise's public comparison data</a>. Wise is also one of the providers shown, so keep that in mind.
-  Dollar amounts include the fee. Companies may have minimum or maximum amounts. Prices can differ with payment method, delivery speed and first-transfer offers. Check the provider's own page before you send. Not financial advice.
-  <br><a href="data/quotes.csv">Download the data (CSV)</a>
+  Quotes come from <a href="https://wise.com/">Wise's</a> public comparison data. Wise is also one of the providers shown, so keep that in mind.
+  Coverage differs by direction: the data has no quotes for money sent from India, and only Wise for money sent from China, Mexico or the Philippines.
+  Amounts you send include the fee. Companies may have minimum or maximum amounts. Prices can differ with payment method, delivery speed and first-transfer offers. Check the provider's own page before you send. Not financial advice.
+  <br><a id="csv" href="data/quotes.csv">Download the data for this direction (CSV)</a>
 </footer>
 </main>
 <script>
-const COLORS={wise:"#1f6f54",remitly:"#3457c9","western-union":"#b8860b",xoom:"#7b4bb3","world-remit":"#c2497a",ofx:"#3d8ea6","wells-fargo":"#b4432f"};
-const API="https://api.wise.com/v3/comparisons/?sourceCurrency=USD&targetCurrency=INR&sendAmount=";
+/* name, flag-free label, locale, roughly how many make US$1 (only used for presets and first guesses) */
+const CUR={USD:["US dollar","en-US",1],EUR:["Euro","en-IE",0.93],GBP:["British pound","en-GB",0.79],JPY:["Japanese yen","ja-JP",150],
+CNY:["Chinese yuan","en-US",7.1],AUD:["Australian dollar","en-AU",1.45],CAD:["Canadian dollar","en-CA",1.38],CHF:["Swiss franc","en-CH",0.85],
+HKD:["Hong Kong dollar","en-HK",7.8],SGD:["Singapore dollar","en-SG",1.32],SEK:["Swedish krona","sv-SE",10],NZD:["New Zealand dollar","en-NZ",1.7],
+INR:["Indian rupee","en-IN",93],MXN:["Mexican peso","es-MX",18],PHP:["Philippine peso","en-PH",60]};
+const COLORS={wise:"#1f6f54",remitly:"#3457c9","western-union":"#b8860b",xoom:"#7b4bb3","world-remit":"#c2497a",ofx:"#3d8ea6","wells-fargo":"#b4432f",paypal:"#14367a"};
+const PALETTE=["#8a5a3b","#4d7c2f","#a3326b","#2b7a78","#6b6f1f","#5b53a6","#c0622b","#46627f","#8c2f39","#367d4e","#7a4f8f","#9a7b12"];
+const color=k=>COLORS[k]||PALETTE[[...k].reduce((n,c)=>n*31+c.charCodeAt(0)>>>0,7)%PALETTE.length];
+const API="https://api.wise.com/v3/comparisons/";
 const $=id=>document.getElementById(id);
-const usd=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}), inr=n=>"\u20B9"+Math.round(n).toLocaleString("en-IN");
-const money=a=>"$"+a.toLocaleString("en-US",{maximumFractionDigits:2});
+const fmt=(n,c,dp)=>new Intl.NumberFormat(CUR[c][1],{style:"currency",currency:c,...(dp===undefined?{}:{minimumFractionDigits:dp,maximumFractionDigits:dp})}).format(n);
 const day=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
 const fresh=r=>new Date(r.collected_at)-new Date(r.quoted_at)<=36*3600e3;
-let mode="send", data=[], amounts=[], seq=0, timer, shownBasis;
-
+let from="USD", to="INR", mode="send", data=[], seq=0, timer, shownBasis;
+const src=n=>fmt(n,from), dst=n=>fmt(n,to,to==="INR"||to==="PHP"?0:undefined);
+const path=()=>from==="USD"&&to==="INR"?"data/quotes.csv":`data/corridors/${from}-${to}.csv`;
+const csv=line=>line.split(",");
 function parse(text){
-  const [head,...lines]=text.trim().split(/\r?\n/).map(l=>l.split(","));
+  const [head,...lines]=text.trim().split(/\r?\n/).map(csv);
   return lines.map(l=>Object.fromEntries(head.map((h,i)=>[h,l[i]])));
 }
 function row(amount,base,fee,rate,mid,received){
   const fx=(amount-fee)*(1-rate/mid);
   return {...base,pay:amount,fee_usd:fee,rate,mid_rate:mid,fee_cost_usd:fee,fx_cost_usd:fx,total_cost_usd:fee+fx,received_inr:received};
 }
-/* instant estimate from the last saved quotes, shown until the live ones arrive */
 function estimate(amount){
+  if(!data.length)return [];
   const last=data.map(r=>r.date).sort().pop(), today=data.filter(r=>r.date===last);
   return [...new Set(today.map(r=>r.provider))].map(k=>{
     const p=today.filter(r=>r.provider===k).sort((a,b)=>a.amount_usd-b.amount_usd);
@@ -156,156 +174,175 @@ function estimate(amount){
     return row(amount,q,+q.fee_usd,+q.rate,+q.mid_rate,(amount-q.fee_usd)*q.rate);
   }).filter(r=>r.received_inr>0);
 }
+const cache=new Map();
 async function live(amount){
-  const res=await fetch(API+amount,{signal:AbortSignal.timeout(12000)});
+  const url=`${API}?sourceCurrency=${from}&targetCurrency=${to}&sendAmount=${amount}`;
+  const hit=cache.get(url); if(hit&&Date.now()-hit.at<120e3)return hit.quotes;
+  const res=await fetch(url,{signal:AbortSignal.timeout(15000)});
   if(!res.ok)throw new Error(res.status);
   const now=new Date().toISOString(), out=[];
   for(const p of (await res.json()).providers) for(const q of p.quotes){
-    const mid=q.rate/(1-q.markup/100);
-    if(!(q.receivedAmount>0))continue;
-    out.push(row(amount,{provider:p.alias,provider_name:p.name,type:p.type==="bank"?"bank":"transfer service",collected_at:now,quoted_at:q.dateCollected},q.fee,q.rate,mid,q.receivedAmount));
+    if(q.fee==null||q.rate==null||q.markup==null||!(q.receivedAmount>0))continue;
+    if(Math.abs((amount-q.fee)*q.rate-q.receivedAmount)>Math.max(q.receivedAmount*0.001,1))continue;
+    out.push(row(amount,{provider:p.alias,provider_name:p.name,type:p.type==="bank"?"bank":"transfer service",collected_at:now,quoted_at:q.dateCollected},q.fee,q.rate,q.rate/(1-q.markup/100),q.receivedAmount));
   }
+  cache.set(url,{at:Date.now(),quotes:out});
   return out;
 }
-/* need mode: find the smallest payment that delivers the target rupees with each company.
-   Fees change with size, so each answer is checked against a quote for that exact payment. */
+/* "They need to receive": two quotes near the answer, then solve each company's fee line.
+   Only two or three requests, because the data source limits how often it can be asked. */
 const up=x=>Math.ceil(x*100-1e-7)/100;
 async function solve(target,quotesFor){
-  const cache=new Map(), get=a=>{if(!cache.has(a))cache.set(a,Promise.resolve(quotesFor(a)));return cache.get(a)};
-  const guess=up(target/midNow()), first=await get(guess);
-  const out=await Promise.all(first.map(async start=>{
-    const at=async a=>(await get(a)).find(r=>r.provider===start.provider);
-    const tried=[]; let a=up(target/start.rate+start.fee_usd);
-    for(let i=0;i<4;i++){
-      const q=await at(a); if(!q)break; tried.push(q);
-      let next=up(target/q.rate+q.fee_usd);
-      if(q.received_inr>=target-1&&Math.abs(next-a)<0.02)break;
-      if(next===a)next=up(a+0.01);
-      a=next;
+  const a1=up(target*CUR[from][2]/CUR[to][2]), q1=await quotesFor(a1);
+  if(!q1.length)return [];
+  const needs=q1.map(r=>target/r.rate+r.fee_usd).sort((a,b)=>a-b), mid=needs[needs.length>>1];
+  const a2=up(Math.abs(mid/a1-1)<0.02?mid*1.03:mid), q2=await quotesFor(a2);
+  return q1.map(r=>{
+    const s=q2.find(x=>x.provider===r.provider)||r, base=s.pay===r.pay?0:(s.fee_usd-r.fee_usd)/(s.pay-r.pay);
+    const rate=Math.abs(target/s.rate+s.fee_usd-s.pay)<Math.abs(target/r.rate+r.fee_usd-r.pay)?s.rate:r.rate;
+    const [lo,hi]=r.pay<s.pay?[r,s]:[s,r], need=target/rate;
+    let pay;
+    if(base>=0&&base<0.2) pay=(need+r.fee_usd-base*r.pay)/(1-base);
+    else { /* a fee that drops at a size step */
+      const cheap=need+hi.fee_usd, dear=need+lo.fee_usd;
+      pay=cheap>=hi.pay?cheap:dear<=lo.pay?dear:Math.min(dear,hi.pay);
     }
-    if(Math.abs(a-1000)<20){const q=await at(1000); if(q)tried.push(q)} /* some fees drop at $1,000 */
-    const ok=tried.filter(r=>r.received_inr>=target-1).sort((x,y)=>x.pay-y.pay)[0];
-    if(!ok)return null;
-    return {...ok,total_cost_usd:ok.pay-target/ok.mid_rate};
-  }));
-  return out.filter(Boolean);
+    pay=up(pay);
+    const fee=Math.round((pay-need)*100)/100, out=row(pay,r,Math.max(0,fee),rate,r.mid_rate,target);
+    out.total_cost_usd=pay-target/r.mid_rate; return out;
+  }).filter(r=>r.pay>0);
 }
-const midNow=()=>{const last=data.map(r=>r.date).sort().pop();return +data.find(r=>r.date===last&&r.provider!=="wise").mid_rate};
 function show(quotes,value){
   const need=mode==="need";
   const today=[...quotes].sort((a,b)=>fresh(b)-fresh(a)||(need?a.pay-b.pay:b.received_inr-a.received_inr));
-  const ranked=today.filter(fresh), best=ranked[0], worst=ranked[ranked.length-1];
+  const ranked=today.filter(fresh), best=ranked[0], worst=ranked[ranked.length-1], one=ranked.length<2;
   const card=(label,big,small)=>`<div class="stat"><span class="label">${label}</span><b>${big}</b><span>${small}</span></div>`;
-  $("stats").innerHTML=!best?'<div class="stat">No quotes for this amount.</div>':need?
-    card("Cheapest for you",best.provider_name,`You pay ${usd(best.pay)} in total`)+
-    card("Most expensive",worst.provider_name,`You pay ${usd(worst.pay)} in total`)+
-    card("The difference",usd(worst.pay-best.pay),`for the same ${inr(value)}`):
-    card("Family gets the most",best.provider_name,`${inr(best.received_inr)} arrives, ${usd(best.total_cost_usd)} real cost`)+
-    card("Family gets the least",worst.provider_name,`${inr(worst.received_inr)} arrives, ${usd(worst.total_cost_usd)} real cost`)+
-    card("The difference",inr(best.received_inr-worst.received_inr),"on this one transfer");
+  document.body.classList.toggle("empty",!today.length);
+  const why=from==="INR"?"The data source has no quotes for money sent from India, to any currency. Press the swap button to see money going into India.":`The data source has no quotes for ${CUR[from][0]} to ${CUR[to][0]} at this amount.`;
+  $("stats").innerHTML=!best?`<div class="stat wide">${today.length?"Only older quotes are available for this direction.":why}</div>`:
+    one?card("Only one company quoted",best.provider_name,need?`You pay ${src(best.pay)}`:`${dst(best.received_inr)} arrives`)+card("Real cost",src(best.total_cost_usd),"fee plus exchange-rate margin")+card("Comparison","None","the data has no other company for this direction"):
+    need?card("Cheapest for you",best.provider_name,`You pay ${src(best.pay)} in total`)+card("Most expensive",worst.provider_name,`You pay ${src(worst.pay)} in total`)+card("The difference",src(worst.pay-best.pay),`for the same ${dst(value)}`):
+    card("They get the most",best.provider_name,`${dst(best.received_inr)} arrives, ${src(best.total_cost_usd)} real cost`)+card("They get the least",worst.provider_name,`${dst(worst.received_inr)} arrives, ${src(worst.total_cost_usd)} real cost`)+card("The difference",dst(best.received_inr-worst.received_inr),"on this one transfer");
   const max=Math.max(...today.map(r=>r.total_cost_usd),0.01);
+  const hidden=r=>r.fx_cost_usd>=-0.005?`hidden ${src(Math.max(0,r.fx_cost_usd))}`:`rate bonus ${src(-r.fx_cost_usd)}`;
   $("rows").innerHTML=today.map(r=>`
     <div class="row"><div class="name">${r.provider_name}<small>${r.type}${fresh(r)?"":", old quote from "+day(r.quoted_at.slice(0,10))}</small></div>
-    <div class="bar"><i class="fee" style="width:${r.fee_cost_usd/max*100}%"></i><i class="fx" style="width:${Math.max(0,r.fx_cost_usd)/max*100}%"></i></div>
-    <div class="val"><b>${need?usd(r.pay):inr(r.received_inr)}</b><small>${need?"you pay, ":""}fee ${usd(r.fee_cost_usd)} + hidden ${usd(Math.max(0,r.fx_cost_usd))}</small></div></div>`).join("");
+    <div class="bar"><i class="fee" style="width:${r.fee_cost_usd/max*100}%"></i><i class="fx" style="width:${Math.max(0,Math.min(r.fx_cost_usd,max-r.fee_cost_usd))/max*100}%"></i></div>
+    <div class="val"><b>${need?src(r.pay):dst(r.received_inr)}</b><small>${need?"you pay, ":""}fee ${src(r.fee_cost_usd)}, ${hidden(r)}</small></div></div>`).join("");
   $("who").textContent=need?"What each company charges you":"Who takes what";
-  $("asof").textContent=need?`To deliver ${inr(value)}. Lowest total first, older quotes last.`:`Sending ${money(value)}. Most rupees first, older quotes last.`;
-  $("yearsub").textContent=(need?`Your family gets ${inr(value)} a month.`:`You send ${money(value)} a month.`)+" Twelve transfers, assuming today's prices stay the same all year (they will move).";
-  $("year").innerHTML=!best?"":`<tr><th>Company</th>${need?'<th class="num">You pay a year</th>':'<th class="num">Family gets a year</th>'}<th class="num">Lost to costs a year</th><th class="num">Worse than the best</th></tr>`+
+  $("asof").textContent=!today.length?"":(need?`To deliver ${dst(value)}. Lowest total first`:`Sending ${src(value)}. Most received first`)+", older quotes last."+(best?` Mid-market rate: 1 ${from} = ${+best.mid_rate.toPrecision(5)} ${to}.`:"");
+  $("yearsub").textContent=(need?`They receive ${dst(value)} a month.`:`You send ${src(value)} a month.`)+" Twelve transfers, assuming today's prices stay the same all year (they will move).";
+  $("year").innerHTML=!best?"":`<tr><th>Company</th><th class="num">${need?"You pay a year":"They get a year"}</th><th class="num">Lost to costs a year</th><th class="num">Worse than the best</th></tr>`+
     today.map(r=>{
       const extra=need?(r.pay-best.pay)*12:(best.received_inr-r.received_inr)*12;
-      const shown=extra<=0.005?(r===best?"Best":"Not ranked"):need?usd(extra):inr(extra);
-      return `<tr><td>${r.provider_name}${fresh(r)?"":" (old quote)"}</td><td class="num">${need?usd(r.pay*12):inr(r.received_inr*12)}</td><td class="num">${usd(Math.max(0,r.total_cost_usd)*12)}</td><td class="num">${shown}</td></tr>`;
+      const shown=r===best?"Best":extra<=0.005?"Not ranked":need?src(extra):dst(extra);
+      return `<tr><td>${r.provider_name}${fresh(r)?"":" (old quote)"}</td><td class="num">${need?src(r.pay*12):dst(r.received_inr*12)}</td><td class="num">${src(Math.max(0,r.total_cost_usd)*12)}</td><td class="num">${shown}</td></tr>`;
     }).join("");
 }
 function history(amount){
-  const basis=amounts.reduce((a,b)=>Math.abs(Math.log(b/amount))<Math.abs(Math.log(a/amount))?b:a);
+  const saved=[...new Set(data.map(r=>+r.amount_usd))];
+  if(!saved.length){
+    shownBasis=null; $("trend").innerHTML=$("legend").innerHTML=$("cards").innerHTML="";
+    $("days").textContent="No saved history for this direction. The daily collector covers directions with data from more than one company."; $("moves").textContent="Nothing saved yet."; return;
+  }
+  const basis=saved.reduce((a,b)=>Math.abs(Math.log(b/amount))<Math.abs(Math.log(a/amount))?b:a);
   if(basis===shownBasis)return; shownBasis=basis;
   const rows=data.filter(r=>+r.amount_usd===basis&&fresh(r));
-  trend(rows,basis);
-  cards(rows,basis);
+  trend(rows,basis); cards(rows,basis);
 }
 function cards(rows,basis){
-  const n=new Set(data.map(r=>r.date)).size;
-  $("moves").textContent=n<2?`Tracking started ${day(data[0].date)}, so there is nothing to compare yet. Changes show up here as days are added. Based on ${money(basis)}.`:`${n} days of quotes for ${money(basis)}. Lines show the total cost.`;
+  const dates=[...new Set(data.map(r=>r.date))].sort(), n=dates.length;
+  $("moves").textContent=n<2?`Tracking started ${day(dates[0])}, so there is nothing to compare yet. Changes show up here as days are added. Based on ${src(basis)}.`:`${n} days of quotes for ${src(basis)}. Lines show the total cost.`;
   $("cards").innerHTML=[...new Set(rows.map(r=>r.provider))].map(k=>{
-    const p=rows.filter(r=>r.provider===k).sort((a,b)=>a.date.localeCompare(b.date)), a=p[0], z=p[p.length-1], c=COLORS[k]||"#555";
+    const p=rows.filter(r=>r.provider===k).sort((a,b)=>a.date.localeCompare(b.date)), a=p[0], z=p[p.length-1], c=color(k);
     const margin=r=>(1-r.rate/r.mid_rate)*100;
     const changes=p.filter((r,i)=>i&&+r.fee_usd!==+p[i-1].fee_usd).length;
     const costs=p.map(r=>+r.total_cost_usd), lo=Math.min(...costs), hi=Math.max(...costs);
     const pts=costs.map((v,i)=>`${p.length<2?4:4+i/(p.length-1)*292},${hi===lo?22:40-(v-lo)/(hi-lo)*36}`);
     return `<div class="card"><h3><i style="background:${c}"></i>${a.provider_name}</h3>
-      <p>Fee <b>${usd(+z.fee_usd)}</b>${p.length>1?(changes?`, changed ${changes} time${changes>1?"s":""} (first seen ${usd(+a.fee_usd)})`:", no change"):""}</p>
+      <p>Fee <b>${src(+z.fee_usd)}</b>${p.length>1?(changes?`, changed ${changes} time${changes>1?"s":""} (first seen ${src(+a.fee_usd)})`:", no change"):""}</p>
       <p>Hidden margin <b>${margin(z).toFixed(2)}%</b>${p.length>1?`, has ranged ${Math.min(...p.map(margin)).toFixed(2)}% to ${Math.max(...p.map(margin)).toFixed(2)}%`:""}</p>
-      ${p.length<2?"":`<svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.join(" ")}"/><circle cx="${pts[pts.length-1].split(",")[0]}" cy="${pts[pts.length-1].split(",")[1]}" r="3.5" fill="${c}"/></svg>`}</div>`;
+      ${p.length<2?"":`<svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.join(" ")}"/></svg>`}</div>`;
   }).join("");
 }
 function trend(rows,basis){
-  if(!rows.length){$("trend").innerHTML="";return}
+  if(!rows.length){$("trend").innerHTML=$("legend").innerHTML="";return}
   const dates=[...new Set(data.map(r=>r.date))].sort(), n=dates.length;
-  $("days").textContent=(n<2?"Day 1. The lines fill in as the collector adds one day at a time.":`${n} days collected, one quote set per day.`)+` Saved amounts are $200 to $5,000; this shows ${money(basis)}, the closest to yours.`;
+  $("days").textContent=(n<2?"Day 1. The lines fill in as the collector adds one day at a time.":`${n} days collected, one quote set per day.`)+` This shows the saved amount closest to yours, ${src(basis)}. Costs are in ${from}.`;
   const t=d=>Date.parse(d+"T00:00:00Z"), start=t(dates[0]), span=Math.max(t(dates[n-1])-start,6*864e5);
-  const max=Math.ceil(Math.max(...rows.map(r=>+r.total_cost_usd))*1.1/8)*8||8;
+  const top=Math.max(...rows.map(r=>+r.total_cost_usd))*1.1||1, pow=10**Math.floor(Math.log10(top/4)), step=[1,2,5,10].map(m=>m*pow).find(s=>s*4>=top), max=step*4;
   const W=$("trend").clientWidth<560?420:860; $("trend").setAttribute("viewBox",`0 0 ${W} 300`);
-  const x=d=>50+(t(d)-start)/span*(W-80), y=v=>260-v/max*235;
+  const x=d=>60+(t(d)-start)/span*(W-90), y=v=>260-Math.max(0,v)/max*235;
   let s="";
-  for(let i=0;i<=4;i++){const v=max*i/4;s+=`<line x1="50" x2="${W-15}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e0d6"/><text x="0" y="${y(v)+4}">$${v}</text>`}
+  for(let i=0;i<=4;i++){const v=+(step*i).toPrecision(6);s+=`<line x1="55" x2="${W-15}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e0d6"/><text x="0" y="${y(v)+4}">${v.toLocaleString("en-US")}</text>`}
   const ticks=Math.min(W<500?3:6,span/864e5);
   for(let i=0;i<=ticks;i++){const d=new Date(start+span*i/ticks).toISOString().slice(0,10);s+=`<text x="${x(d)}" y="290" text-anchor="middle">${day(d)}</text>`}
   const keys=[...new Set(rows.map(r=>r.provider))];
   for(const k of keys){
-    const p=rows.filter(r=>r.provider===k).sort((a,b)=>a.date.localeCompare(b.date)), c=COLORS[k]||"#555";
+    const p=rows.filter(r=>r.provider===k).sort((a,b)=>a.date.localeCompare(b.date)), c=color(k);
     s+=`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${p.map(r=>x(r.date)+","+y(r.total_cost_usd)).join(" ")}"/>`;
-    s+=p.map(r=>`<circle cx="${x(r.date)}" cy="${y(r.total_cost_usd)}" r="${n>30?2:4.5}" fill="${c}"><title>${r.provider_name}, ${day(r.date)}: ${usd(+r.total_cost_usd)}</title></circle>`).join("");
+    s+=p.map(r=>`<circle cx="${x(r.date)}" cy="${y(r.total_cost_usd)}" r="${n>30?2:4.5}" fill="${c}"><title>${r.provider_name}, ${day(r.date)}: ${src(+r.total_cost_usd)}</title></circle>`).join("");
   }
   $("trend").innerHTML=s;
-  $("legend").innerHTML=keys.map(k=>`<span><i style="background:${COLORS[k]||"#555"}"></i>${rows.find(r=>r.provider===k).provider_name}</span>`).join("");
+  $("legend").innerHTML=keys.map(k=>`<span><i style="background:${color(k)}"></i>${rows.find(r=>r.provider===k).provider_name}</span>`).join("");
 }
+const clear=()=>{document.body.classList.remove("empty");$("stats").innerHTML=$("rows").innerHTML=$("year").innerHTML=$("asof").textContent=$("yearsub").textContent=""};
 function update(){
-  const value=Math.round(parseFloat($("amt").value.replace(/[$\u20B9,\s]/g,""))*100)/100, id=++seq, need=mode==="need";
+  const value=Math.round(parseFloat($("amt").value.replace(/[^0-9.]/g,""))*100)/100, id=++seq, need=mode==="need";
   clearTimeout(timer);
   document.querySelectorAll("#amounts button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===value));
-  const dollars=need?value/midNow():value;
-  if(!(dollars>=1&&dollars<=1000000)){
-    $("status").textContent=need?"Type the rupees your family needs, for example 50,000.":"Type an amount from $1 to $1,000,000.";
-    $("stats").innerHTML=$("rows").innerHTML=$("year").innerHTML=$("asof").textContent=$("yearsub").textContent="";return;
-  }
-  history(dollars);
+  const usdValue=value/CUR[need?to:from][2];
+  if(!(usdValue>=1&&usdValue<=1000000)){clear();$("status").textContent="Type an amount worth between about US$1 and US$1,000,000.";return}
+  history(need?value*CUR[from][2]/CUR[to][2]:value);
   const run=source=>need?solve(value,source):Promise.resolve(source(value));
-  run(estimate).then(q=>{if(id===seq&&!done)show(q,value)});
   let done=false;
-  $("status").textContent="Estimate from saved quotes. Getting live quotes...";
+  clear();
+  if(data.length)run(estimate).then(q=>{if(id===seq&&!done)show(q,value)});
+  $("status").textContent=data.length?"Estimate from saved quotes. Getting live quotes...":"Getting live quotes...";
   timer=setTimeout(async()=>{
     try{
       const q=await run(live); if(id!==seq)return;
-      if(!q.length)throw new Error("none");
-      done=true; show(q,value); $("status").textContent="Live quotes, fetched just now.";
+      done=true; show(q,value);
+      $("status").textContent=q.length?"Live quotes, fetched just now.":"";
     }catch(e){
       if(id!==seq)return;
-      $("status").textContent="Live quotes are unavailable, so this is an estimate from "+day(data.map(r=>r.date).sort().pop())+".";
+      $("status").textContent=data.length?"Live quotes are unavailable (the source limits how often it can be asked). This is an estimate from "+day(data.map(r=>r.date).sort().pop())+".":"Live quotes are unavailable right now. The source limits how often it can be asked, so try again in a few minutes.";
     }
-  },need?700:400);
+  },need?800:500);
 }
-const PRESETS={send:[10,100,500,1000,5000],need:[5000,25000,50000,100000]};
+const nice=v=>{const m=10**Math.floor(Math.log10(v));return [1,2,2.5,5,10].map(k=>k*m).reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a)};
 function setMode(m,value){
-  mode=m; const need=m==="need";
+  mode=m; const need=m==="need", c=need?to:from, f=CUR[c][2];
   $("m-send").setAttribute("aria-pressed",!need); $("m-need").setAttribute("aria-pressed",need);
-  $("amtlabel").textContent=need?"Your family needs (type any amount)":"You send (type any amount)";
-  $("sym").textContent=need?"\u20B9":"$"; $("cur").textContent=need?"INR":"USD";
-  $("amt").value=value||(need?50000:500);
-  $("amounts").innerHTML=PRESETS[m].map(a=>`<button data-v="${a}">${need?inr(a):"$"+a.toLocaleString()}</button>`).join("");
+  $("amtlabel").textContent=need?"They need to receive (type any amount)":"You send (type any amount)";
+  $("sym").textContent=new Intl.NumberFormat(CUR[c][1],{style:"currency",currency:c}).formatToParts(0).find(p=>p.type==="currency").value; $("cur").textContent=c;
+  $("amt").value=value||nice(500*f);
+  $("amounts").innerHTML=[10,100,500,1000,5000].map(a=>nice(a*f)).map(v=>`<button data-v="${v}">${fmt(v,c,0)}</button>`).join("");
   update();
 }
-fetch("data/quotes.csv",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(text=>{
-  data=parse(text);
-  amounts=[...new Set(data.map(r=>+r.amount_usd))].sort((a,b)=>a-b);
-  $("amounts").onclick=e=>{if(e.target.dataset.v){$("amt").value=e.target.dataset.v;update()}};
-  $("amt").oninput=update;
-  $("m-send").onclick=()=>mode!=="send"&&setMode("send");
-  $("m-need").onclick=()=>mode!=="need"&&setMode("need");
-  const p=new URLSearchParams(location.search), need=parseFloat(p.get("need"));
-  if(need)setMode("need",need); else setMode("send",parseFloat(p.get("amount")));
-}).catch(()=>{$("stats").innerHTML='<div class="stat">Could not load the quote data.</div>'});
+let routeSeq=0;
+async function setRoute(f,t,value){
+  from=f; to=t; $("from").value=f; $("to").value=t;
+  const id=++routeSeq; ++seq; clearTimeout(timer); data=[]; shownBasis=null; clear();
+  $("routelabel").textContent=`${CUR[from][0]} \u2192 ${CUR[to][0]} transfer tracker`;
+  $("csv").href=path(); $("checked").hidden=!(from==="USD"&&to==="INR");
+  try{const r=await fetch(path(),{cache:"no-cache"}); if(r.ok){const rows=parse(await r.text()); if(id===routeSeq)data=rows}}catch(e){}
+  if(id!==routeSeq)return;
+  $("csv").hidden=!data.length;
+  setMode(mode,value);
+}
+for(const id of ["from","to"]) $(id).innerHTML=Object.entries(CUR).map(([k,v])=>`<option value="${k}">${k}, ${v[0]}</option>`).join("");
+$("from").onchange=()=>setRoute($("from").value,$("from").value===to?from:to);
+$("to").onchange=()=>setRoute($("to").value===from?to:from,$("to").value);
+$("swap").onclick=()=>setRoute(to,from);
+$("amounts").onclick=e=>{if(e.target.dataset.v){$("amt").value=e.target.dataset.v;update()}};
+$("amt").oninput=update;
+$("m-send").onclick=()=>mode!=="send"&&setMode("send");
+$("m-need").onclick=()=>mode!=="need"&&setMode("need");
+const p=new URLSearchParams(location.search), pick=(k,d)=>CUR[(p.get(k)||"").toUpperCase()]?p.get(k).toUpperCase():d;
+const f0=pick("from","USD"), t0=pick("to",f0==="INR"?"USD":"INR");
+if(parseFloat(p.get("need")))mode="need";
+setRoute(f0,t0===f0?(f0==="INR"?"USD":"INR"):t0,parseFloat(p.get(mode==="need"?"need":"amount"))||undefined);
 </script>
 </body>
 </html>

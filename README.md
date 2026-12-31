@@ -1,6 +1,12 @@
-# US to India remittance tracker
+# Remittance tracker
 
-What a family really loses on a money transfer: the fee you can see, plus the cost hidden in the exchange rate.
+What a family really loses on a money transfer: the fee you can see, plus the cost hidden in the exchange rate. Started with US to India, now 15 currencies.
+
+## Coverage
+
+USD, EUR, GBP, JPY, CNY, AUD, CAD, CHF, HKD, SGD, SEK, NZD, INR, MXN, PHP. The data source has no quotes for money sent from INR, and only Wise for money sent from CNY, MXN or PHP. `?from=GBP&to=INR` opens a direction.
+
+The charts below are US to India.
 
 **Live page:** https://saavun.github.io/remittance-tracker/
 
@@ -20,7 +26,7 @@ The mid-market rate is the one implied by each quote's published markup at the t
 
 ## Data
 
-`collect.py` saves quotes for $200, $500, $1,000, $2,000 and $5,000 once a day through GitHub Actions, into [`data/quotes.csv`](data/quotes.csv). `charts.py` redraws the charts.
+`collect.py` runs once a day through GitHub Actions. US to India is saved at $200, $500, $1,000, $2,000 and $5,000 into [`data/quotes.csv`](data/quotes.csv). Other directions are saved at about US$500 into `data/corridors/`. `charts.py` redraws the charts.
 
 Run it yourself:
 
