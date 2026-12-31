@@ -2,7 +2,7 @@
  "AUD-CAD": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 3.13,
+  "cost": 3.36,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -42,7 +42,7 @@
  "AUD-GBP": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 2.03,
+  "cost": 1.55,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -132,7 +132,7 @@
  "AUD-USD": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 3.32,
+  "cost": 3.43,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -162,7 +162,7 @@
  "CAD-CNY": {
   "amount": 700.0,
   "cheap": false,
-  "cost": -6.52,
+  "cost": -8.52,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -172,7 +172,7 @@
  "CAD-EUR": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 3.75,
+  "cost": 3.86,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -182,7 +182,7 @@
  "CAD-GBP": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 3.89,
+  "cost": 4.12,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -192,7 +192,7 @@
  "CAD-HKD": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 4.08,
+  "cost": 4.35,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -222,7 +222,7 @@
  "CAD-MXN": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 4.32,
+  "cost": 4.19,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -242,7 +242,7 @@
  "CAD-PHP": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 3.84,
+  "cost": 3.91,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -272,7 +272,7 @@
  "CAD-USD": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 3.56,
+  "cost": 3.34,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -452,7 +452,7 @@
  "EUR-CNY": {
   "amount": 500.0,
   "cheap": false,
-  "cost": 4.0,
+  "cost": 2.38,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -592,7 +592,7 @@
  "GBP-CNY": {
   "amount": 400.0,
   "cheap": false,
-  "cost": -0.45,
+  "cost": -1.15,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -622,7 +622,7 @@
  "GBP-INR": {
   "amount": 400.0,
   "cheap": false,
-  "cost": 1.13,
+  "cost": 1.37,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -992,7 +992,7 @@
  "NZD-CAD": {
   "amount": 800.0,
   "cheap": false,
-  "cost": 3.25,
+  "cost": 3.09,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1012,7 +1012,7 @@
  "NZD-CNY": {
   "amount": 800.0,
   "cheap": false,
-  "cost": 10.64,
+  "cost": 10.05,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1062,7 +1062,7 @@
  "NZD-JPY": {
   "amount": 800.0,
   "cheap": false,
-  "cost": 4.99,
+  "cost": 4.74,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1102,7 +1102,7 @@
  "NZD-SGD": {
   "amount": 800.0,
   "cheap": false,
-  "cost": 2.55,
+  "cost": 2.16,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1112,7 +1112,7 @@
  "NZD-USD": {
   "amount": 800.0,
   "cheap": false,
-  "cost": 2.43,
+  "cost": 1.83,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1192,7 +1192,7 @@
  "SEK-INR": {
   "amount": 5000.0,
   "cheap": false,
-  "cost": 34.73,
+  "cost": 34.72,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1292,7 +1292,7 @@
  "SGD-CNY": {
   "amount": 700.0,
   "cheap": false,
-  "cost": 8.42,
+  "cost": 8.2,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1402,7 +1402,7 @@
  "USD-AUD": {
   "amount": 500.0,
   "cheap": false,
-  "cost": 3.33,
+  "cost": 3.37,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1442,7 +1442,7 @@
  "USD-EUR": {
   "amount": 500.0,
   "cheap": false,
-  "cost": 2.89,
+  "cost": 2.91,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1452,7 +1452,7 @@
  "USD-GBP": {
   "amount": 500.0,
   "cheap": false,
-  "cost": 2.12,
+  "cost": 2.29,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1462,7 +1462,7 @@
  "USD-HKD": {
   "amount": 500.0,
   "cheap": false,
-  "cost": 7.03,
+  "cost": 6.98,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1472,7 +1472,7 @@
  "USD-INR": {
   "amount": 500.0,
   "cheap": false,
-  "cost": 1.81,
+  "cost": 1.74,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1522,7 +1522,7 @@
  "USD-SEK": {
   "amount": 500.0,
   "cheap": false,
-  "cost": 5.79,
+  "cost": 5.75,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],
@@ -1532,7 +1532,7 @@
  "USD-SGD": {
   "amount": 500.0,
   "cheap": false,
-  "cost": 2.24,
+  "cost": 2.2,
   "date": "2026-12-31",
   "days": 0,
   "entries": [],

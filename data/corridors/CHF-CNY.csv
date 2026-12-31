@@ -1,3 +1,3 @@
 date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
-2026-12-31,2026-12-31T19:34:11Z,400,western-union,Western Union,transfer service,2.99,7.3907413,7.62501,2934.20,2.99,12.20,15.19,2026-12-31T18:30:31Z
-2026-12-31,2026-12-31T19:34:11Z,400,wise,Wise,transfer service,6.56,7.62589,7.62589,3000.33,6.56,0.00,6.56,2026-12-31T19:34:10Z
+2026-12-31,2026-12-31T21:04:34Z,400,wise,Wise,transfer service,6.56,7.62371,7.62371,2999.47,6.56,0.00,6.56,2026-12-31T21:04:34Z
+2026-12-31,2026-12-31T21:04:34Z,400,western-union,Western Union,transfer service,2.99,7.3844101,7.62283,2931.68,2.99,12.42,15.41,2026-12-31T20:30:20Z

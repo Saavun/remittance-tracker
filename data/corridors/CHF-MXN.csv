@@ -1,4 +1,4 @@
 date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
-2026-12-31,2026-12-31T19:34:36Z,400,western-union,Western Union,transfer service,0.00,22.375461,22.9173,8950.18,0.00,9.46,9.46,2026-12-31T18:36:40Z
-2026-12-31,2026-12-31T19:34:36Z,400,paypal,PayPal,transfer service,4.99,21.921061,22.9173,8659.04,4.99,17.17,22.16,2026-12-31T18:43:28Z
-2026-12-31,2026-12-31T19:34:36Z,400,wise,Wise,transfer service,3.09,22.9213,22.9213,9097.69,3.09,0.00,3.09,2026-12-31T19:34:36Z
+2026-12-31,2026-12-31T21:05:00Z,400,paypal,PayPal,transfer service,4.99,21.934839,22.9174,8664.48,4.99,16.94,21.93,2026-12-31T20:46:58Z
+2026-12-31,2026-12-31T21:05:00Z,400,wise,Wise,transfer service,3.09,22.9054,22.9054,9091.38,3.09,0.00,3.09,2026-12-31T21:05:00Z
+2026-12-31,2026-12-31T21:05:00Z,400,western-union,Western Union,transfer service,0.00,22.362642,22.9174,8945.06,0.00,9.68,9.68,2026-12-31T20:36:18Z

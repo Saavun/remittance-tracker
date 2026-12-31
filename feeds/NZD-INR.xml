@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Cheap transfer alerts: NZD to INR</title>
+<id>https://saavun.github.io/remittance-tracker/feeds/NZD-INR.xml</id>
+<link rel="self" href="https://saavun.github.io/remittance-tracker/feeds/NZD-INR.xml"/>
+<link href="https://saavun.github.io/remittance-tracker/?from=NZD&amp;to=INR"/>
+<updated>2026-12-31T16:30:00Z</updated>
+<author><name>Remittance Tracker</name></author>
+<entry>
+<title>Watching NZD to INR</title>
+<id>https://saavun.github.io/remittance-tracker/feeds/NZD-INR.xml#2026-12-31</id>
+<link href="https://saavun.github.io/remittance-tracker/?from=NZD&amp;to=INR"/>
+<updated>2026-12-31T16:30:00Z</updated>
+<summary>This feed posts when sending NZD to INR gets unusually cheap. It needs a week of saved prices before the first alert.</summary>
+</entry>
+</feed>
