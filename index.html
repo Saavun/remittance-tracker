@@ -135,7 +135,7 @@ a{color:var(--green)}
 <footer>
   Quotes come from <a href="https://wise.com/">Wise's</a> public comparison data. Wise is also one of the providers shown, so keep that in mind.
   Coverage differs by direction: the data has no quotes for money sent from India, and only Wise for money sent from China, Mexico or the Philippines.
-  Amounts you send include the fee. Companies may have minimum or maximum amounts. Prices can differ with payment method, delivery speed and first-transfer offers. Check the provider's own page before you send. Not financial advice.
+  Amounts you send include the fee. Where a company lists several ways to pay, its best current price is shown. Companies may have minimum or maximum amounts. Prices can differ with payment method, delivery speed and first-transfer offers. Check the provider's own page before you send. Not financial advice.
   <br><a id="csv" href="data/quotes.csv">Download the data for this direction (CSV)</a>
 </footer>
 </main>
@@ -186,6 +186,10 @@ async function live(amount){
     if(Math.abs((amount-q.fee)*q.rate-q.receivedAmount)>Math.max(q.receivedAmount*0.001,1))continue;
     out.push(row(amount,{provider:p.alias,provider_name:p.name,type:p.type==="bank"?"bank":"transfer service",collected_at:now,quoted_at:q.dateCollected},q.fee,q.rate,q.rate/(1-q.markup/100),q.receivedAmount));
   }
+  /* a company can list several payment options: keep its best current one */
+  const top=new Map();
+  for(const r of out){const b=top.get(r.provider); if(!b||fresh(r)>fresh(b)||(fresh(r)===fresh(b)&&r.received_inr>b.received_inr))top.set(r.provider,r);}
+  out.splice(0,out.length,...top.values());
   cache.set(url,{at:Date.now(),quotes:out});
   return out;
 }
@@ -208,7 +212,8 @@ async function solve(target,quotesFor){
       pay=cheap>=hi.pay?cheap:dear<=lo.pay?dear:Math.min(dear,hi.pay);
     }
     pay=up(pay);
-    const fee=Math.round((pay-need)*100)/100, out=row(pay,r,Math.max(0,fee),rate,r.mid_rate,target);
+    let fee=Math.round((pay-need)*100)/100; if(fee<=0.011)fee=0;
+    const out=row(pay,r,Math.max(0,fee),rate,r.mid_rate,target);
     out.total_cost_usd=pay-target/r.mid_rate; return out;
   }).filter(r=>r.pay>0);
 }

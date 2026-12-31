@@ -51,9 +51,17 @@ def fetch(source, target, amount, tries=4):
             time.sleep(15)
 
 
+def best_option(quotes):
+    """A company can list several payment options: keep its best current one."""
+    def score(q):
+        quoted = str(q.get("dateCollected") or "")[:10]
+        return (quoted, float(q.get("receivedAmount") or 0))
+    return [max(quotes, key=score)] if quotes else []
+
+
 def rows_for(amount, payload, now):
     for p in payload["providers"]:
-        for q in p["quotes"]:
+        for q in best_option(p["quotes"]):
             if None in (q.get("fee"), q.get("rate"), q.get("markup"), q.get("receivedAmount")):
                 continue
             fee, rate = float(q["fee"]), float(q["rate"])
