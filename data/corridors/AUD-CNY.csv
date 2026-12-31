@@ -1,0 +1,7 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:32:41Z,700,xoom,Xoom,transfer service,0.00,4.4349641,4.31759,3104.47,0.00,-19.03,-19.03,2026-12-31T16:58:39Z
+2026-12-31,2026-12-31T19:32:41Z,700,ofx,OFX,transfer service,15.00,4.1970279,4.31759,2874.96,15.00,19.13,34.13,2026-12-31T18:10:35Z
+2026-12-31,2026-12-31T19:32:41Z,700,remitly,Remitly,transfer service,2.99,4.2862928,4.31759,2987.59,2.99,5.05,8.04,2026-12-31T18:40:30Z
+2026-12-31,2026-12-31T19:32:41Z,700,wise,Wise,transfer service,10.81,4.31759,4.31759,2975.64,10.81,0.00,10.81,2026-12-31T19:32:41Z
+2026-12-31,2026-12-31T19:32:41Z,700,national-australia-bank,National Australia Bank,bank,0.00,4.18856,4.31759,2931.99,0.00,20.92,20.92,2026-12-31T19:20:35Z
+2026-12-31,2026-12-31T19:32:41Z,700,western-union,Western Union,transfer service,0.99,4.2603579,4.31759,2978.03,0.99,9.27,10.26,2026-12-31T18:20:55Z

@@ -1,0 +1,4 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:36:18Z,5000,paypal,PayPal,transfer service,19.99,0.070904647,0.0740508,353.11,19.99,211.58,231.57,2026-12-31T18:47:07Z
+2026-12-31,2026-12-31T19:36:18Z,5000,swedbank-ab,Swedbank AB,bank,150.00,0.072986186,0.0740508,353.98,150.00,69.73,219.73,2026-12-31T18:50:04Z
+2026-12-31,2026-12-31T19:36:18Z,5000,wise,Wise,transfer service,29.47,0.0740342,0.0740342,367.99,29.47,0.00,29.47,2026-12-31T19:36:18Z

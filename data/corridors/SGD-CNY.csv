@@ -1,0 +1,5 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:35:40Z,700,wise,Wise,transfer service,9.22,5.11141,5.11141,3530.86,9.22,0.00,9.22,2026-12-31T19:35:40Z
+2026-12-31,2026-12-31T19:35:40Z,700,hsbc-sg,HSBC Singapore,bank,0.00,5.0118561,5.11297,3508.30,0.00,13.84,13.84,2026-12-29T01:38:38Z
+2026-12-31,2026-12-31T19:35:40Z,700,ofx,OFX,transfer service,15.00,4.9638786,5.11297,3400.26,15.00,19.97,34.97,2026-12-31T18:35:55Z
+2026-12-31,2026-12-31T19:35:40Z,700,western-union,Western Union,transfer service,6.00,5.0951744,5.11297,3536.05,6.00,2.42,8.42,2026-12-31T18:59:52Z

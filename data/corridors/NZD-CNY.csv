@@ -1,0 +1,4 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:37:09Z,800,ofx,OFX,transfer service,12.00,3.4455,3.54827,2715.05,12.00,22.82,34.82,2026-12-31T18:31:40Z
+2026-12-31,2026-12-31T19:37:09Z,800,wise,Wise,transfer service,12.51,3.54794,3.54794,2793.97,12.51,0.00,12.51,2026-12-31T19:37:09Z
+2026-12-31,2026-12-31T19:37:09Z,800,western-union,Western Union,transfer service,5.00,3.5230883,3.54827,2800.86,5.00,5.64,10.64,2026-12-31T19:03:44Z

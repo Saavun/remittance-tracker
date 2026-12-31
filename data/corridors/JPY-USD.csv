@@ -1,0 +1,4 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:31:43Z,75000,wise,Wise,transfer service,807.00,0.00613723,0.00613723,455.34,807.00,0.00,807.00,2026-12-31T19:31:43Z
+2026-12-31,2026-12-31T19:31:43Z,75000,smbc-jp,SMBC,bank,6000.00,0.0060954628,0.00613742,420.59,6000.00,471.70,6471.70,2026-12-30T23:40:10Z
+2026-12-31,2026-12-31T19:31:43Z,75000,paypal,PayPal,transfer service,0.00,0.0058937324,0.00613742,442.03,0.00,2977.89,2977.89,2026-12-31T18:39:35Z

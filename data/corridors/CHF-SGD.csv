@@ -1,0 +1,5 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:34:23Z,400,paypal,PayPal,transfer service,4.99,1.4345362,1.49168,566.66,4.99,15.13,20.12,2026-12-31T18:33:04Z
+2026-12-31,2026-12-31T19:34:23Z,400,wise,Wise,transfer service,2.77,1.49199,1.49199,592.66,2.77,0.00,2.77,2026-12-31T19:34:23Z
+2026-12-31,2026-12-31T19:34:23Z,400,western-union,Western Union,transfer service,2.99,1.4341996,1.49168,569.39,2.99,15.30,18.29,2026-12-31T18:40:22Z
+2026-12-31,2026-12-31T19:34:23Z,400,migros,Migros,bank,25.00,1.4588772,1.49168,547.08,25.00,8.25,33.25,2026-12-31T19:20:08Z

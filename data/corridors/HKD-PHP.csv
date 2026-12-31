@@ -1,0 +1,5 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:35:24Z,4000,ofx,OFX,transfer service,60.00,7.8763994,8.19775,31033.01,60.00,154.45,214.45,2026-12-31T18:25:25Z
+2026-12-31,2026-12-31T19:35:24Z,4000,paypal,PayPal,transfer service,38.99,7.8414054,8.19775,31059.89,38.99,172.18,211.17,2026-12-31T18:45:37Z
+2026-12-31,2026-12-31T19:35:24Z,4000,wise,Wise,transfer service,31.12,8.19803,8.19803,32537.00,31.12,0.00,31.12,2026-12-31T19:35:24Z
+2026-12-31,2026-12-31T19:35:24Z,4000,hsbc-hk,HSBC HK,bank,70.00,8.0649824,8.19775,31695.38,70.00,63.65,133.65,2026-12-31T19:20:05Z

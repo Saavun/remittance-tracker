@@ -1,0 +1,7 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:30:01Z,500,xoom,Xoom,transfer service,4.99,10.222579,10.6562,5060.28,4.99,20.14,25.13,2026-12-31T05:53:58Z
+2026-12-31,2026-12-31T19:30:01Z,500,paypal,PayPal,transfer service,4.99,10.115854,10.6562,5007.45,4.99,25.10,30.09,2026-12-31T18:32:22Z
+2026-12-31,2026-12-31T19:30:01Z,500,ofx,OFX,transfer service,5.00,10.396151,10.6562,5146.09,5.00,12.08,17.08,2026-12-31T18:43:11Z
+2026-12-31,2026-12-31T19:30:01Z,500,wise,Wise,transfer service,9.10,10.6579,10.6579,5231.96,9.10,0.00,9.10,2026-12-31T19:30:01Z
+2026-12-31,2026-12-31T19:30:01Z,500,western-union,Western Union,transfer service,0.99,10.492791,10.6562,5236.01,0.99,7.65,8.64,2026-12-31T19:02:40Z
+2026-12-31,2026-12-31T19:30:01Z,500,remitly,Remitly,transfer service,1.49,10.564279,10.6562,5266.40,1.49,4.30,5.79,2026-12-31T18:46:07Z

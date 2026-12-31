@@ -1,0 +1,4 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:35:11Z,4000,paypal,PayPal,transfer service,38.99,1.2903685,1.35842,5111.16,38.99,198.43,237.42,2026-12-31T18:47:10Z
+2026-12-31,2026-12-31T19:35:11Z,4000,ofx,OFX,transfer service,60.00,1.3276579,1.35842,5230.97,60.00,89.22,149.22,2026-12-31T18:25:46Z
+2026-12-31,2026-12-31T19:35:11Z,4000,wise,Wise,transfer service,28.84,1.35884,1.35884,5396.17,28.84,0.00,28.84,2026-12-31T19:35:11Z

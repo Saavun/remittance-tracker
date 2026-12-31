@@ -1,0 +1,5 @@
+date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
+2026-12-31,2026-12-31T19:31:08Z,400,xoom,Xoom,transfer service,3.09,8.5234963,8.44819,3383.06,3.09,-3.54,-0.45,2026-12-31T04:39:32Z
+2026-12-31,2026-12-31T19:31:08Z,400,ofx,OFX,transfer service,7.00,8.19923,8.44819,3222.30,7.00,11.58,18.58,2026-12-31T18:19:08Z
+2026-12-31,2026-12-31T19:31:08Z,400,wise,Wise,transfer service,6.04,8.44885,8.44885,3328.51,6.04,0.00,6.04,2026-12-31T19:31:08Z
+2026-12-31,2026-12-31T19:31:08Z,400,remitly,Remitly,transfer service,2.99,8.374037,8.44819,3324.58,2.99,3.48,6.47,2026-12-31T18:40:06Z
