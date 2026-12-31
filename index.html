@@ -5,103 +5,183 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What your family really gets: money transfer tracker</title>
 <meta name="description" content="Money transfer quotes across 15 currencies, showing the fee and the hidden exchange-rate cost.">
+<meta name="theme-color" content="#f6f4ee">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%230f241d'/%3E%3Cpath d='M7 11h13l-4-4M21 17H8l4 4' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="What your family really gets">
+<meta property="og:description" content="See the fee and the hidden exchange-rate cost of sending money abroad.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://saavun.github.io/remittance-tracker/">
+<meta property="og:image" content="https://saavun.github.io/remittance-tracker/charts/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f5ef;--card:#fffdf8;--ink:#161a17;--muted:#6d726c;--line:#e3e0d6;--green:#1f6f54;--sand:#d9a35b;
---mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root{--bg:#f6f4ee;--card:#fffefb;--ink:#11201b;--muted:#5f6b65;--line:#e4e0d5;--green:#14684c;--green-soft:#e6efe9;--sand:#d89b4c;--night:#0f241d;
+--sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+--shadow:0 1px 2px rgba(17,32,27,.04),0 14px 40px -18px rgba(17,32,27,.18)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:920px;margin:0 auto;padding:0 22px 80px}
-.label{font:12px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-header{padding:56px 0 30px}
-h1{font-size:clamp(34px,6vw,58px);line-height:1.04;letter-spacing:-.03em;margin:14px 0 16px;max-width:14ch}
-header p{color:var(--muted);max-width:56ch;font-size:18px}
-.amounts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
-.box{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:8px 20px;max-width:360px;margin-top:8px}
-.box span{font-size:30px;color:var(--muted)}
-.box input{border:0;background:transparent;outline:0;font:600 40px/1.2 system-ui,sans-serif;color:var(--ink);width:100%}
-.box em{font:normal 12px var(--mono);color:var(--muted)}
-#status{font-size:13px;color:var(--muted);margin:0 0 20px;min-height:20px}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-.card h3{font-size:16px;display:flex;align-items:center;gap:8px}.card h3 i{width:10px;height:10px;border-radius:3px}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+a{color:var(--green);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;background:rgba(246,244,238,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand svg{width:28px;height:28px}
+nav{display:flex;gap:28px;font-size:14px;font-weight:500}
+nav a{color:var(--muted);text-decoration:none;transition:color .2s}nav a:hover{color:var(--ink)}
+.label{font:500 11.5px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;padding-top:36px;padding-bottom:36px}
+h1{font-size:clamp(40px,5.6vw,72px);font-weight:800;line-height:1.02;letter-spacing:-.045em;margin:18px 0 22px}
+h1 em{font-family:var(--serif);font-weight:400;color:var(--green);letter-spacing:-.01em}
+.lede{color:var(--muted);max-width:48ch;font-size:18px}
+.facts{display:flex;gap:36px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line);list-style:none}
+.facts b{display:block;font:400 34px/1 var(--serif);margin-bottom:6px}.facts span{font-size:13px;color:var(--muted)}
+.calc{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow);min-width:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:22px}
+button{font:600 13.5px var(--sans);background:transparent;border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;color:var(--ink);transition:background .2s,border-color .2s,color .2s,transform .15s}
+button:hover{border-color:var(--ink)}button:active{transform:scale(.97)}
+.modes button{border:0;border-radius:11px;padding:11px 8px;color:var(--muted)}
+.modes button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 6px rgba(17,32,27,.12)}
+.route{display:grid;grid-template-columns:1fr 42px 1fr;gap:8px;align-items:end;margin-bottom:18px}
+.route label{display:grid;gap:6px;min-width:0}
+select{width:100%;min-width:0;font:600 14.5px var(--sans);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;color:var(--ink);cursor:pointer;text-overflow:ellipsis}
+#swap{width:42px;height:46px;padding:0;border-radius:12px;font-size:18px}
+.calcfoot button{flex:none}.box{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:16px;padding:10px 18px;margin-top:6px;transition:border-color .2s,box-shadow .2s}
+.box:focus-within{border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+.box span{font-size:28px;color:var(--muted);white-space:nowrap}
+.box input{border:0;background:transparent;outline:0!important;font:800 40px/1.3 var(--sans);letter-spacing:-.03em;color:var(--ink);width:100%;min-width:0}
+.box em{font:500 12px var(--mono);color:var(--muted)}
+.amounts{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.amounts button{font:500 12.5px var(--mono);padding:6px 12px}
+.amounts button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.calcfoot{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+#status{font-size:12.5px;line-height:1.45;color:var(--muted);min-height:20px}
+#share{white-space:nowrap;font-size:12.5px}
+.stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:14px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.stat{padding:24px 26px;animation:rise .45s ease both;min-width:0}
+.stat:nth-child(2){animation-delay:.06s}.stat:nth-child(3){animation-delay:.12s}
+.stat b{display:block;font-size:clamp(26px,3.2vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.15;margin:10px 0 6px;overflow-wrap:anywhere}
+.stat span:last-child{font-size:14px;color:var(--muted)}
+.stat:first-child:not(.wide):not(.skeleton){background:var(--night);border-color:var(--night);color:#fff}
+.stat:first-child:not(.wide):not(.skeleton) span{color:#a9c3b8}
+.stats .wide{grid-column:1/-1}
+.skeleton{height:142px;position:relative;overflow:hidden}
+.skeleton:after,.skel:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(20,104,76,.08) 50%,transparent 70%);animation:shine 1.2s linear infinite}
+.skel{position:relative;overflow:hidden;height:66px;border-bottom:1px solid var(--line)}.skel:last-child{border:0}
+.empty main section:not(#method),.empty .key,.empty nav{display:none}
+main section{margin-top:96px}
+h2{font-size:clamp(27px,3.4vw,38px);font-weight:800;letter-spacing:-.035em;line-height:1.15;margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:24px;max-width:68ch}
+.panel{padding:6px 28px;box-shadow:var(--shadow)}
+.row{display:grid;grid-template-columns:28px 40px 170px 1fr 190px;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.rank{font:500 12px var(--mono);color:var(--muted)}
+.mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.name{font-weight:700;line-height:1.35;min-width:0}.name small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--green-soft);color:var(--green);border-radius:5px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.bar{display:flex;height:10px;background:#efece3;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}.fee{background:var(--sand)}.fx{background:var(--green)}
+.val{text-align:right;font-variant-numeric:tabular-nums}.val b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}.val small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+.key{display:flex;gap:22px;font-size:13px;color:var(--muted);margin-top:14px;flex-wrap:wrap}
+.key i,.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:15px 8px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#trend{width:100%;height:auto;display:block;padding:16px 0 8px}
+#trend text{font:12px var(--mono);fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;padding:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:6px}.card h3 i{width:10px;height:10px;border-radius:3px;flex:none}
 .card p{font-size:13px;color:var(--muted)}.card p b{color:var(--ink)}
 .card svg{width:100%;height:44px;display:block;margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 6px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
-.route{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
-.route label{display:grid;gap:5px}
-select{font:15px system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);max-width:260px}
-.empty section,.empty .key{display:none}.stats .wide{grid-column:1/-1}
-.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-th{font:11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-button{font:14px var(--mono);background:transparent;border:1px solid var(--line);border-radius:99px;padding:9px 17px;cursor:pointer;color:var(--ink)}
-button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px}
-.stat{padding:20px}
-.stat b{display:block;font-size:30px;letter-spacing:-.02em;margin:6px 0 2px}
-.stat span:last-child{font-size:14px;color:var(--muted)}
-section{margin-top:54px}
-h2{font-size:25px;letter-spacing:-.02em;margin-bottom:4px}
-.sub{color:var(--muted);margin-bottom:18px}
-.panel{padding:8px 22px}
-.row{display:grid;grid-template-columns:170px 1fr 150px;gap:16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.name{font-weight:600}.name small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
-.bar{display:flex;height:14px}.bar i{display:block;height:100%}.fee{background:var(--sand)}.fx{background:var(--green)}
-.val{text-align:right;font-variant-numeric:tabular-nums}.val b{display:block}.val small{color:var(--muted);font-size:12px}
-.key{display:flex;gap:20px;font-size:13px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
-.key i,.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
-#trend{width:100%;height:auto;display:block;padding:10px 0}
-#trend text{font:12px var(--mono);fill:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;padding:0 0 14px}
-.explain{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.explain div{border-top:2px solid var(--ink);padding-top:14px}
-footer{margin-top:60px;border-top:1px solid var(--line);padding-top:20px;font-size:13px;color:var(--muted)}
-a{color:var(--green)}
-@media(max-width:640px){.cards,.stats,.explain{grid-template-columns:1fr}.row{grid-template-columns:1fr auto;gap:8px}.bar{grid-column:1/-1;order:3}}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.explain div{border-top:1.5px solid var(--ink);padding-top:18px}
+.explain span{font:400 30px/1 var(--serif);color:var(--green);display:block;margin-bottom:14px}
+.explain p{color:var(--muted);font-size:14.5px;margin-top:4px}
+footer{margin-top:104px;background:var(--night);color:#a9c3b8;font-size:13px;padding:48px 0}
+footer a{color:#fff}
+footer .wrap{display:grid;grid-template-columns:260px 1fr;gap:40px}
+footer strong{display:block;color:#fff;font-size:16px;margin-bottom:8px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:940px){.hero{grid-template-columns:1fr;gap:28px;padding-top:28px}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){
+.wrap{padding:0 18px}nav{display:none}
+.cards,.explain,footer .wrap{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:10px}.stat{padding:18px}.stat:first-child{grid-column:1/-1}
+.route{grid-template-columns:1fr 42px}.route label:first-child{grid-area:1/1}.route label:last-child{grid-area:2/1}#swap{grid-area:1/2/3/3;height:100%;margin-top:0}
+.amounts{gap:6px}.amounts button{padding:6px 10px;font-size:12px}
+.calc{padding:18px;border-radius:20px}
+.facts{display:none}
+main section{margin-top:64px}
+.panel{padding:4px 16px}
+.row{grid-template-columns:36px minmax(0,1fr) auto;gap:10px 12px}.rank{display:none}.mark{width:36px;height:36px}
+.mark{grid-area:1/1}.name{grid-area:1/2}.val{grid-area:1/3;max-width:146px}.bar{grid-area:2/1/3/4}
+.val b{font-size:17px}
+table{font-size:12.5px}th,td{padding:12px 4px}th{font-size:9.5px;letter-spacing:.03em}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<main>
+<div class="top"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0f241d"/><path d="M7 11h13l-4-4M21 17H8l4 4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Remittance Tracker</a>
+  <nav aria-label="Sections"><a href="#compare">Compare</a><a href="#yearly">Yearly cost</a><a href="#over-time">Over time</a><a href="#method">Method</a><a href="https://github.com/Saavun/remittance-tracker">GitHub</a></nav>
+</div></div>
+<main class="wrap">
+<div class="hero">
 <header>
   <div class="label" id="routelabel">Remittance tracker</div>
-  <h1>What your family really gets.</h1>
-  <p>A "$0 fee" transfer can still cost money. This compares what each provider delivers with the real exchange rate, so the whole cost shows up.</p>
+  <h1>What your family <em>really</em> gets.</h1>
+  <p class="lede">A "$0 fee" transfer can still cost money. This compares what each provider delivers with the real exchange rate, so the whole cost shows up.</p>
+  <ul class="facts">
+    <li><b>15</b><span>currencies</span></li>
+    <li><b>2</b><span>costs counted:<br>fee and rate margin</span></li>
+    <li><b>Daily</b><span>saved price history</span></li>
+  </ul>
 </header>
-
-<div class="route">
-  <label><span class="label">Send from</span><select id="from"></select></label>
-  <button id="swap" aria-label="Swap direction">&#8646;</button>
-  <label><span class="label">To</span><select id="to"></select></label>
-</div>
+<div class="calc">
 <div class="modes" role="group" aria-label="Calculator mode">
   <button id="m-send" aria-pressed="true">I want to send</button>
   <button id="m-need" aria-pressed="false">They need to receive</button>
 </div>
+<div class="route">
+  <label><span class="label">From</span><select id="from"></select></label>
+  <button id="swap" aria-label="Swap direction">&#8646;</button>
+  <label><span class="label">To</span><select id="to"></select></label>
+</div>
 <label class="label" for="amt" id="amtlabel">You send (type any amount)</label>
 <div class="box"><span id="sym">$</span><input id="amt" inputmode="decimal" autocomplete="off" value="500"><em id="cur">USD</em></div>
 <div class="amounts" id="amounts" role="group" aria-label="Quick amounts"></div>
-<p id="status" aria-live="polite"></p>
-<div class="stats" id="stats"><div class="stat">Loading quotes...</div></div>
+<div class="calcfoot"><p id="status" aria-live="polite">Getting live quotes...</p><button id="share">Copy link</button></div>
+</div>
+</div>
+<div class="stats" id="stats"><div class="stat skeleton"></div><div class="stat skeleton"></div><div class="stat skeleton"></div></div>
 
-<section>
+<section id="compare">
   <h2 id="who">Who takes what</h2>
   <p class="sub" id="asof"></p>
-  <div class="panel" id="rows"></div>
+  <div class="panel" id="rows"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
   <div class="key"><span><i class="fee"></i>Fee you can see</span><span><i class="fx"></i>Cost hidden in the exchange rate</span></div>
 </section>
 
-<section>
+<section id="yearly">
   <h2>If you do this every month</h2>
   <p class="sub" id="yearsub"></p>
-  <div class="panel"><table id="year"></table></div>
+  <div class="panel scroll"><table id="year"></table></div>
 </section>
 
-<section>
+<section id="over-time">
   <h2>Do prices change? Total cost over time</h2>
   <p class="sub" id="days"></p>
-  <div class="panel"><svg id="trend" viewBox="0 0 860 300" role="img" aria-label="Total cost per provider by day"></svg><div class="legend" id="legend"></div></div>
+  <div class="panel" id="trendpanel"><svg id="trend" viewBox="0 0 860 300" role="img" aria-label="Total cost per provider by day"></svg><div class="legend" id="legend"></div></div>
 </section>
 
 <section>
@@ -113,7 +193,7 @@ a{color:var(--green)}
 <section id="checked">
   <h2>Checked against the companies' own sites</h2>
   <p class="sub">A one-time spot check on Dec 31, 2026. It does not refresh with the box above.</p>
-  <div class="panel"><table>
+  <div class="panel scroll"><table>
     <tr><th>Company</th><th>Their own site showed</th><th>This tracker's data</th></tr>
     <tr><td>Remitly</td><td>$3.99 fee under $1,000, $0 from $1,000</td><td>Same</td></tr>
     <tr><td>Xoom, $2,000</td><td>&#8377;186,650</td><td>&#8377;186,547 (0.06% lower)</td></tr>
@@ -123,22 +203,25 @@ a{color:var(--green)}
   <p class="sub" style="margin-top:12px">Wise is the data source itself. OFX and Wells Fargo were not checked.</p>
 </section>
 
-<section>
+<section id="method">
   <h2>How the number is worked out</h2>
-  <p class="sub">Two costs, added together.</p>
+  <p class="sub">Two costs, added together. Both are measured against the mid-market rate, the midpoint banks trade at.</p>
   <div class="explain">
-    <div><b>Fee</b><p>The dollars the provider takes out before converting.</p></div>
-    <div><b>Exchange-rate margin</b><p>The provider converts at a rate below the mid-market rate. The gap on your money is the hidden cost.</p></div>
+    <div><span>1</span><b>The fee</b><p>What the provider takes out before converting your money.</p></div>
+    <div><span>2</span><b>The rate margin</b><p>Providers often convert below the mid-market rate. That gap on your money is the hidden cost.</p></div>
+    <div><span>3</span><b>The total</b><p>Fee plus margin. A company can be free on one and expensive on the other, so only the total is worth comparing.</p></div>
   </div>
 </section>
 
-<footer>
-  Quotes come from <a href="https://wise.com/">Wise's</a> public comparison data. Wise is also one of the providers shown, so keep that in mind.
+
+</main>
+<footer><div class="wrap">
+  <div><strong>Remittance Tracker</strong>An independent project by <a href="https://github.com/Saavun">Saavun</a>.<br><a href="https://github.com/Saavun/remittance-tracker">Source code and data</a></div>
+  <div>Quotes come from <a href="https://wise.com/">Wise's</a> public comparison data. Wise is also one of the providers shown, so keep that in mind.
   Coverage differs by direction: the data has no quotes for money sent from India, and only Wise for money sent from China, Mexico or the Philippines.
   Amounts you send include the fee. Where a company lists several ways to pay, its best current price is shown. Companies may have minimum or maximum amounts. Prices can differ with payment method, delivery speed and first-transfer offers. Check the provider's own page before you send. Not financial advice.
-  <br><a id="csv" href="data/quotes.csv">Download the data for this direction (CSV)</a>
-</footer>
-</main>
+  <br><a id="csv" href="data/quotes.csv">Download the data for this direction (CSV)</a></div>
+</div></footer>
 <script>
 /* name, flag-free label, locale, roughly how many make US$1 (only used for presets and first guesses) */
 const CUR={USD:["US dollar","en-US",1],EUR:["Euro","en-IE",0.93],GBP:["British pound","en-GB",0.79],JPY:["Japanese yen","ja-JP",150],
@@ -230,13 +313,14 @@ function show(quotes,value){
     card("They get the most",best.provider_name,`${dst(best.received_inr)} arrives, ${src(best.total_cost_usd)} real cost`)+card("They get the least",worst.provider_name,`${dst(worst.received_inr)} arrives, ${src(worst.total_cost_usd)} real cost`)+card("The difference",dst(best.received_inr-worst.received_inr),"on this one transfer");
   const max=Math.max(...today.map(r=>r.total_cost_usd),0.01);
   const hidden=r=>r.fx_cost_usd>=-0.005?`hidden ${src(Math.max(0,r.fx_cost_usd))}`:`rate bonus ${src(-r.fx_cost_usd)}`;
-  $("rows").innerHTML=today.map(r=>`
-    <div class="row"><div class="name">${r.provider_name}<small>${r.type}${fresh(r)?"":", old quote from "+day(r.quoted_at.slice(0,10))}</small></div>
-    <div class="bar"><i class="fee" style="width:${r.fee_cost_usd/max*100}%"></i><i class="fx" style="width:${Math.max(0,Math.min(r.fx_cost_usd,max-r.fee_cost_usd))/max*100}%"></i></div>
-    <div class="val"><b>${need?src(r.pay):dst(r.received_inr)}</b><small>${need?"you pay, ":""}fee ${src(r.fee_cost_usd)}, ${hidden(r)}</small></div></div>`).join("");
+  $("rows").innerHTML=today.map((r,i)=>`
+    <div class="row"><span class="rank">${String(i+1).padStart(2,"0")}</span><span class="mark" style="background:${color(r.provider)}" aria-hidden="true">${r.provider_name[0]}</span>
+    <div class="name">${r.provider_name}${r===best&&!one?`<span class="tag">Best</span>`:""}<small>${r.type}${fresh(r)?"":", old quote from "+day(r.quoted_at.slice(0,10))}</small></div>
+    <div class="bar" role="img" aria-label="fee ${src(r.fee_cost_usd)}, ${hidden(r)}"><i class="fee" style="width:${r.fee_cost_usd/max*100}%"></i><i class="fx" style="width:${Math.max(0,Math.min(r.fx_cost_usd,max-r.fee_cost_usd))/max*100}%"></i></div>
+    <div class="val"><b>${need?src(r.pay):dst(r.received_inr)}</b><small>${need?"you pay, ":""}fee ${src(r.fee_cost_usd)}, ${hidden(r)}</small></div></div>`).join("")||"";
   $("who").textContent=need?"What each company charges you":"Who takes what";
-  $("asof").textContent=!today.length?"":(need?`To deliver ${dst(value)}. Lowest total first`:`Sending ${src(value)}. Most received first`)+", older quotes last."+(best?` Mid-market rate: 1 ${from} = ${+best.mid_rate.toPrecision(5)} ${to}.`:"");
-  $("yearsub").textContent=(need?`They receive ${dst(value)} a month.`:`You send ${src(value)} a month.`)+" Twelve transfers, assuming today's prices stay the same all year (they will move).";
+  $("asof").textContent=!today.length?"":(need?`To deliver ${dst(value)}. Lowest total first`:`Sending ${fmt(value,from,value%1?2:0)}. Most received first`)+", older quotes last."+(best?` Mid-market rate: 1 ${from} = ${+best.mid_rate.toPrecision(5)} ${to}.`:"");
+  $("yearsub").textContent=(need?`They receive ${dst(value)} a month.`:`You send ${fmt(value,from,value%1?2:0)} a month.`)+" Twelve transfers, assuming today's prices stay the same all year (they will move).";
   $("year").innerHTML=!best?"":`<tr><th>Company</th><th class="num">${need?"You pay a year":"They get a year"}</th><th class="num">Lost to costs a year</th><th class="num">Worse than the best</th></tr>`+
     today.map(r=>{
       const extra=need?(r.pay-best.pay)*12:(best.received_inr-r.received_inr)*12;
@@ -244,11 +328,11 @@ function show(quotes,value){
       return `<tr><td>${r.provider_name}${fresh(r)?"":" (old quote)"}</td><td class="num">${need?src(r.pay*12):dst(r.received_inr*12)}</td><td class="num">${src(Math.max(0,r.total_cost_usd)*12)}</td><td class="num">${shown}</td></tr>`;
     }).join("");
 }
-function history(amount){
+function showHistory(amount){
   const saved=[...new Set(data.map(r=>+r.amount_usd))];
   if(!saved.length){
     shownBasis=null; $("trend").innerHTML=$("legend").innerHTML=$("cards").innerHTML="";
-    $("days").textContent="No saved history for this direction. The daily collector covers directions with data from more than one company."; $("moves").textContent="Nothing saved yet."; return;
+    $("trendpanel").hidden=true; $("days").textContent="No saved history for this direction. The daily collector covers directions with data from more than one company."; $("moves").textContent="Nothing saved yet."; return;
   }
   const basis=saved.reduce((a,b)=>Math.abs(Math.log(b/amount))<Math.abs(Math.log(a/amount))?b:a);
   if(basis===shownBasis)return; shownBasis=basis;
@@ -257,7 +341,7 @@ function history(amount){
 }
 function cards(rows,basis){
   const dates=[...new Set(data.map(r=>r.date))].sort(), n=dates.length;
-  $("moves").textContent=n<2?`Tracking started ${day(dates[0])}, so there is nothing to compare yet. Changes show up here as days are added. Based on ${src(basis)}.`:`${n} days of quotes for ${src(basis)}. Lines show the total cost.`;
+  $("moves").textContent=n<2?`Tracking started ${day(dates[0])}, so there is nothing to compare yet. Changes show up here as days are added. Based on ${fmt(basis,from,basis%1?2:0)}.`:`${n} days of quotes for ${fmt(basis,from,basis%1?2:0)}. Lines show the total cost.`;
   $("cards").innerHTML=[...new Set(rows.map(r=>r.provider))].map(k=>{
     const p=rows.filter(r=>r.provider===k).sort((a,b)=>a.date.localeCompare(b.date)), a=p[0], z=p[p.length-1], c=color(k);
     const margin=r=>(1-r.rate/r.mid_rate)*100;
@@ -271,15 +355,17 @@ function cards(rows,basis){
   }).join("");
 }
 function trend(rows,basis){
-  if(!rows.length){$("trend").innerHTML=$("legend").innerHTML="";return}
   const dates=[...new Set(data.map(r=>r.date))].sort(), n=dates.length;
-  $("days").textContent=(n<2?"Day 1. The lines fill in as the collector adds one day at a time.":`${n} days collected, one quote set per day.`)+` This shows the saved amount closest to yours, ${src(basis)}. Costs are in ${from}.`;
+  $("trendpanel").hidden=!rows.length||n<2;
+  if(!rows.length){$("trend").innerHTML=$("legend").innerHTML="";return}
+  if(n<2){$("days").textContent=`History for this direction starts ${day(dates[0])}. The chart appears once there are two days to compare.`;$("trend").innerHTML=$("legend").innerHTML="";return}
+  $("days").textContent=`${n} days collected, one quote set per day.`+` This shows the saved amount closest to yours, ${fmt(basis,from,basis%1?2:0)}. Costs are in ${from}.`;
   const t=d=>Date.parse(d+"T00:00:00Z"), start=t(dates[0]), span=Math.max(t(dates[n-1])-start,6*864e5);
   const top=Math.max(...rows.map(r=>+r.total_cost_usd))*1.1||1, pow=10**Math.floor(Math.log10(top/4)), step=[1,2,5,10].map(m=>m*pow).find(s=>s*4>=top), max=step*4;
   const W=$("trend").clientWidth<560?420:860; $("trend").setAttribute("viewBox",`0 0 ${W} 300`);
   const x=d=>60+(t(d)-start)/span*(W-90), y=v=>260-Math.max(0,v)/max*235;
   let s="";
-  for(let i=0;i<=4;i++){const v=+(step*i).toPrecision(6);s+=`<line x1="55" x2="${W-15}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e0d6"/><text x="0" y="${y(v)+4}">${v.toLocaleString("en-US")}</text>`}
+  for(let i=0;i<=4;i++){const v=+(step*i).toPrecision(6);s+=`<line x1="55" x2="${W-15}" y1="${y(v)}" y2="${y(v)}" stroke="#e4e0d5"/><text x="0" y="${y(v)+4}">${v.toLocaleString("en-US")}</text>`}
   const ticks=Math.min(W<500?3:6,span/864e5);
   for(let i=0;i<=ticks;i++){const d=new Date(start+span*i/ticks).toISOString().slice(0,10);s+=`<text x="${x(d)}" y="290" text-anchor="middle">${day(d)}</text>`}
   const keys=[...new Set(rows.map(r=>r.provider))];
@@ -298,10 +384,12 @@ function update(){
   document.querySelectorAll("#amounts button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v===value));
   const usdValue=value/CUR[need?to:from][2];
   if(!(usdValue>=1&&usdValue<=1000000)){clear();$("status").textContent="Type an amount worth between about US$1 and US$1,000,000.";return}
-  history(need?value*CUR[from][2]/CUR[to][2]:value);
+  showHistory(need?value*CUR[from][2]/CUR[to][2]:value);
   const run=source=>need?solve(value,source):Promise.resolve(source(value));
   let done=false;
   clear();
+  $("stats").innerHTML='<div class="stat skeleton"></div>'.repeat(3); $("rows").innerHTML='<div class="skel"></div>'.repeat(4);
+  const qs=new URLSearchParams({from,to,[need?"need":"amount"]:value}); history_url(qs);
   if(data.length)run(estimate).then(q=>{if(id===seq&&!done)show(q,value)});
   $("status").textContent=data.length?"Estimate from saved quotes. Getting live quotes...":"Getting live quotes...";
   timer=setTimeout(async()=>{
@@ -311,10 +399,13 @@ function update(){
       $("status").textContent=q.length?"Live quotes, fetched just now.":"";
     }catch(e){
       if(id!==seq)return;
+      if(!done&&!data.length)clear();
       $("status").textContent=data.length?"Live quotes are unavailable (the source limits how often it can be asked). This is an estimate from "+day(data.map(r=>r.date).sort().pop())+".":"Live quotes are unavailable right now. The source limits how often it can be asked, so try again in a few minutes.";
     }
   },need?800:500);
 }
+let typed=false;
+function history_url(qs){if(typed)window.history.replaceState(null,"","?"+qs)}
 const nice=v=>{const m=10**Math.floor(Math.log10(v));return [1,2,2.5,5,10].map(k=>k*m).reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a)};
 function setMode(m,value){
   mode=m; const need=m==="need", c=need?to:from, f=CUR[c][2];
@@ -340,6 +431,12 @@ for(const id of ["from","to"]) $(id).innerHTML=Object.entries(CUR).map(([k,v])=>
 $("from").onchange=()=>setRoute($("from").value,$("from").value===to?from:to);
 $("to").onchange=()=>setRoute($("to").value===from?to:from,$("to").value);
 $("swap").onclick=()=>setRoute(to,from);
+for(const ev of ["pointerdown","keydown"]) document.addEventListener(ev,()=>typed=true,{capture:true});
+$("share").onclick=async()=>{
+  const value=$("amt").value.replace(/[^0-9.]/g,""), url=location.origin+location.pathname+"?"+new URLSearchParams({from,to,[mode==="need"?"need":"amount"]:value});
+  try{await navigator.clipboard.writeText(url);$("share").textContent="Copied"}catch(e){window.prompt("Copy this link",url)}
+  setTimeout(()=>$("share").textContent="Copy link",1600);
+};
 $("amounts").onclick=e=>{if(e.target.dataset.v){$("amt").value=e.target.dataset.v;update()}};
 $("amt").oninput=update;
 $("m-send").onclick=()=>mode!=="send"&&setMode("send");
