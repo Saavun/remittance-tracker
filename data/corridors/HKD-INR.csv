@@ -1,3 +1,5 @@
 date,collected_at,amount_usd,provider,provider_name,type,fee_usd,rate,mid_rate,received_inr,fee_cost_usd,fx_cost_usd,total_cost_usd,quoted_at
 2026-12-31,2026-12-31T21:05:42Z,4000,ofx,OFX,transfer service,60.00,11.547757,11.9353,45498.16,60.00,127.93,187.93,2026-12-31T20:24:54Z
 2026-12-31,2026-12-31T21:05:42Z,4000,wise,Wise,transfer service,28.99,11.9352,11.9352,47394.80,28.99,0.00,28.99,2026-12-31T21:05:42Z
+2027-01-01,2027-01-01T17:43:52Z,4000,ofx,OFX,transfer service,60.00,11.5101,11.9288,45349.79,60.00,138.29,198.29,2027-01-01T16:24:36Z
+2027-01-01,2027-01-01T17:43:52Z,4000,wise,Wise,transfer service,28.99,11.9288,11.9288,47369.38,28.99,0.00,28.99,2027-01-01T17:43:52Z
